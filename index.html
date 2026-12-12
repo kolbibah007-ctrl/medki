@@ -1,0 +1,3406 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="MedKi">
+    <meta name="theme-color" content="#007AFF">
+    <title>MedKi — Личные финансы и Академия</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                    },
+                    colors: {
+                        ios: {
+                            bg: '#F2F2F7',
+                            darkBg: '#000000',
+                            card: '#FFFFFF',
+                            darkCard: '#1C1C1E',
+                            darkCardElevated: '#2C2C2E',
+                            blue: '#007AFF',
+                            green: '#34C759',
+                            red: '#FF3B30',
+                            orange: '#FF9500',
+                            purple: '#AF52DE',
+                            indigo: '#5856D6',
+                            teal: '#5AC8FA',
+                            gray: '#8E8E93',
+                            separator: '#E5E5EA',
+                            darkSeparator: '#38383A'
+                        }
+                    },
+                    boxShadow: {
+                        'ios': '0 4px 20px -2px rgba(0, 0, 0, 0.05)',
+                        'ios-lg': '0 10px 30px -5px rgba(0, 0, 0, 0.08)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Базовые iOS-адаптации */
+        * {
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            overscroll-behavior-y: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        input, textarea, select {
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        /* Скрытие полос прокрутки для нативного вида */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Safe Area Insets для iPhone с вырезом и Home Indicator */
+        .pt-safe {
+            padding-top: max(env(safe-area-inset-top), 16px);
+        }
+        .pb-safe-nav {
+            padding-bottom: max(env(safe-area-inset-bottom), 12px);
+        }
+        .pb-content {
+            padding-bottom: calc(96px + env(safe-area-inset-bottom));
+        }
+
+        /* Тактильное нажатие как в iOS */
+        .ios-press {
+            transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.14s ease;
+        }
+        .ios-press:active {
+            transform: scale(0.96);
+            opacity: 0.82;
+        }
+
+        /* Анимация появления модальных шторок (iOS Sheet) */
+        @keyframes sheetSlideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .animate-sheet {
+            animation: sheetSlideUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .animate-fade {
+            animation: fadeIn 0.22s ease forwards;
+        }
+
+        /* Плавные ползунки (range input) в стиле iOS */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 6px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(0,0,0,0.06);
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="bg-[#E5E5EA] dark:bg-black text-slate-900 dark:text-white antialiased flex justify-center min-h-screen sm:py-4">
+
+    <!-- Контейнер приложения (рамка iPhone на десктопе, 100% на смартфоне) -->
+    <div id="app-shell" class="w-full max-w-[430px] min-h-screen sm:min-h-[844px] sm:max-h-[900px] sm:rounded-[44px] sm:border-[8px] sm:border-slate-900 dark:sm:border-slate-800 bg-ios-bg dark:bg-ios-darkBg relative flex flex-col shadow-2xl overflow-hidden">
+        
+        <!-- Верхняя панель навигации (iOS Large / Sticky Header) -->
+        <header class="sticky top-0 z-30 bg-ios-bg/85 dark:bg-ios-darkBg/85 backdrop-blur-xl border-b border-black/5 dark:border-white/10 pt-safe px-5 pb-3 transition-colors">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <!-- Логотип MedKi -->
+                    <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-ios-blue to-ios-indigo text-white flex items-center justify-center shadow-sm font-extrabold text-sm tracking-tight">
+                        MK
+                    </div>
+                    <div>
+                        <p id="header-subtitle" class="text-[11px] font-semibold uppercase tracking-wider text-ios-gray">MedKi · Декабрь 2026</p>
+                        <h1 id="header-title" class="text-[22px] font-extrabold tracking-tight leading-tight">Обзор</h1>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <!-- Переключатель темы -->
+                    <button onclick="toggleTheme()" aria-label="Сменить тему" class="ios-press w-9 h-9 rounded-full bg-white dark:bg-ios-darkCard flex items-center justify-center shadow-sm border border-black/5 dark:border-white/10 text-slate-700 dark:text-slate-200">
+                        <i id="theme-icon" data-lucide="moon" class="w-4 h-4"></i>
+                    </button>
+                    <!-- Настройки и установка PWA -->
+                    <button onclick="openSettingsModal()" aria-label="Настройки и PWA" class="ios-press w-9 h-9 rounded-full bg-white dark:bg-ios-darkCard flex items-center justify-center shadow-sm border border-black/5 dark:border-white/10 text-slate-700 dark:text-slate-200">
+                        <i data-lucide="settings" class="w-4 h-4 text-ios-blue"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Баннер напоминания о продлении подписки (появляется автоматически за 1 день или при тесте) -->
+        <div id="subscription-alert-banner" class="hidden relative z-20 mx-4 mt-3 bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-2xl p-3.5 shadow-lg flex items-start justify-between gap-3 animate-fade">
+            <div class="flex items-start gap-2.5">
+                <i data-lucide="bell-ring" class="w-4 h-4 shrink-0 mt-0.5"></i>
+                <div>
+                    <p id="sub-banner-title" class="text-xs font-extrabold">Скоро списание по подписке</p>
+                    <p id="sub-banner-text" class="text-[11px] text-amber-50 leading-snug mt-0.5"></p>
+                </div>
+            </div>
+            <button onclick="dismissSubBanner()" class="ios-press p-1 rounded-lg bg-white/15 shrink-0">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+        </div>
+
+        <!-- Основная рабочая область с вкладками -->
+        <main id="main-content" class="relative z-10 flex-1 px-4 pt-4 pb-content space-y-5 overflow-y-auto no-scrollbar">
+            <!-- Контент рендерится динамически через JS -->
+        </main>
+
+        <!-- Плавающая кнопка быстрого добавления операции -->
+        <button id="fab-add" onclick="openTransactionModal()" class="ios-press absolute bottom-[84px] right-4 z-30 bg-ios-blue text-white px-4 py-3 rounded-full shadow-lg shadow-blue-500/35 flex items-center gap-1.5 font-semibold text-xs">
+            <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
+            <span>Операция</span>
+        </button>
+
+        <!-- Нижняя панель навигации (iOS Tab Bar — 6 вкладок: Обзор, Операции, Подписки, 50/30/20, Покупки, Академия) -->
+        <nav class="sticky bottom-0 w-full z-40 bg-white/90 dark:bg-ios-darkCard/92 backdrop-blur-xl border-t border-black/10 dark:border-white/10 pt-2 pb-safe-nav px-1">
+            <div class="grid grid-cols-6 gap-0.5">
+                <button onclick="switchTab('dashboard')" id="tab-dashboard" class="ios-press flex flex-col items-center justify-center py-1 rounded-xl text-ios-blue">
+                    <i data-lucide="pie-chart" class="w-4 h-4 mb-0.5"></i>
+                    <span class="text-[9px] font-semibold tracking-tight">Обзор</span>
+                </button>
+                <button onclick="switchTab('transactions')" id="tab-transactions" class="ios-press flex flex-col items-center justify-center py-1 rounded-xl text-ios-gray">
+                    <i data-lucide="arrow-left-right" class="w-4 h-4 mb-0.5"></i>
+                    <span class="text-[9px] font-medium tracking-tight">Операции</span>
+                </button>
+                <button onclick="switchTab('subscriptions')" id="tab-subscriptions" class="ios-press flex flex-col items-center justify-center py-1 rounded-xl text-ios-gray relative">
+                    <i data-lucide="repeat" class="w-4 h-4 mb-0.5"></i>
+                    <span class="text-[9px] font-medium tracking-tight">Подписки</span>
+                    <span id="sub-due-badge" class="hidden absolute top-0.5 right-2.5 w-2 h-2 rounded-full bg-ios-red"></span>
+                </button>
+                <button onclick="switchTab('budgets')" id="tab-budgets" class="ios-press flex flex-col items-center justify-center py-1 rounded-xl text-ios-gray">
+                    <i data-lucide="target" class="w-4 h-4 mb-0.5"></i>
+                    <span class="text-[9px] font-medium tracking-tight">50/30/20</span>
+                </button>
+                <button onclick="switchTab('shopping')" id="tab-shopping" class="ios-press flex flex-col items-center justify-center py-1 rounded-xl text-ios-gray relative">
+                    <i data-lucide="shopping-cart" class="w-4 h-4 mb-0.5"></i>
+                    <span class="text-[9px] font-medium tracking-tight">Покупки</span>
+                    <span id="shop-sync-dot" class="hidden absolute top-0.5 right-2.5 w-2 h-2 rounded-full bg-ios-green"></span>
+                </button>
+                <button onclick="switchTab('academy')" id="tab-academy" class="ios-press flex flex-col items-center justify-center py-1 rounded-xl text-ios-gray relative">
+                    <i data-lucide="graduation-cap" class="w-4 h-4 mb-0.5"></i>
+                    <span class="text-[9px] font-medium tracking-tight">Академия</span>
+                    <span id="academy-badge" class="hidden absolute top-0.5 right-2.5 w-2 h-2 rounded-full bg-ios-orange"></span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Всплывающее уведомление (Toast вместо alert) -->
+        <div id="toast-container" class="absolute top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none w-[90%] max-w-[360px] flex flex-col items-center gap-2"></div>
+
+        <!-- Контейнер для модальных шторок (iOS Bottom Sheets) -->
+        <div id="modal-backdrop" onclick="closeAllModals(event)" class="hidden absolute inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-end justify-center animate-fade">
+            <div id="modal-sheet" onclick="event.stopPropagation()" class="w-full bg-ios-bg dark:bg-ios-darkCard rounded-t-[28px] max-h-[88%] overflow-y-auto no-scrollbar shadow-2xl animate-sheet pb-safe-nav">
+                <!-- Контент модального окна -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Подключение Firebase SDK для защищённой синхронизации общего списка покупок -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, onSnapshot, updateDoc, arrayUnion, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        window.MedKiCloud = {
+            enabled: false,
+            user: null,
+            db: null,
+            auth: null,
+            appId: typeof __app_id !== 'undefined' ? __app_id : 'medki-shared-lists',
+            unsubscribeRoom: null,
+            async init() {
+                try {
+                    if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+                        this.enabled = false;
+                        return;
+                    }
+                    const config = JSON.parse(__firebase_config);
+                    const app = initializeApp(config);
+                    this.auth = getAuth(app);
+                    this.db = getFirestore(app);
+
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(this.auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(this.auth);
+                    }
+
+                    onAuthStateChanged(this.auth, (user) => {
+                        this.user = user;
+                        this.enabled = !!user;
+                        if (window.onCloudAuthReady) window.onCloudAuthReady();
+                    });
+                } catch (err) {
+                    console.warn('Cloud sync fallback to local encrypted mode:', err);
+                    this.enabled = false;
+                }
+            },
+            async hashPin(roomCode, pin) {
+                const msg = new TextEncoder().encode(`${roomCode.toUpperCase()}::${pin}::medki_salt_2026`);
+                const hashBuffer = await crypto.subtle.digest('SHA-256', msg);
+                return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+            },
+            getRoomRef(roomCode) {
+                return doc(this.db, 'artifacts', this.appId, 'public', 'data', 'shared_shopping_rooms', roomCode.toUpperCase());
+            },
+            async createOrJoinRoom(roomCode, pin, userName, isCreating) {
+                const cleanCode = roomCode.trim().toUpperCase();
+                const pinHash = await this.hashPin(cleanCode, pin.trim());
+
+                if (this.enabled && this.user && this.db) {
+                    const roomRef = this.getRoomRef(cleanCode);
+                    const snap = await getDoc(roomRef);
+
+                    if (isCreating) {
+                        if (snap.exists()) {
+                            throw new Error('Комната с таким кодом уже существует. Выберите другой код или нажмите «Войти».');
+                        }
+                        const initialItems = [
+                            { id: 'sp_' + Date.now(), name: 'Молоко, яйца и хлеб', qty: '1 набор', price: 420, checked: false, author: userName },
+                            { id: 'sp_' + (Date.now() + 1), name: 'Кофе в зёрнах', qty: '500 г', price: 890, checked: false, author: userName }
+                        ];
+                        await setDoc(roomRef, {
+                            roomCode: cleanCode,
+                            pinHash: pinHash,
+                            members: [userName],
+                            items: initialItems,
+                            updatedAt: serverTimestamp()
+                        });
+                        return { items: initialItems, members: [userName], cloud: true };
+                    } else {
+                        if (!snap.exists()) {
+                            throw new Error('Список с таким кодом не найден. Проверьте код приглашения.');
+                        }
+                        const data = snap.data();
+                        if (data.pinHash !== pinHash) {
+                            throw new Error('Неверный защитный PIN-код доступа к списку.');
+                        }
+                        await updateDoc(roomRef, {
+                            members: arrayUnion(userName),
+                            updatedAt: serverTimestamp()
+                        });
+                        return { items: data.items || [], members: data.members || [userName], cloud: true };
+                    }
+                } else {
+                    // Защищённый локальный режим (если офлайн / нет сети)
+                    return {
+                        items: [
+                            { id: 'sp_loc_1', name: 'Фрукты и овощи', qty: '2 кг', price: 650, checked: false, author: userName }
+                        ],
+                        members: [userName],
+                        cloud: false
+                    };
+                }
+            },
+            subscribeRoom(roomCode, pinHash, onUpdate, onError) {
+                if (this.unsubscribeRoom) {
+                    this.unsubscribeRoom();
+                    this.unsubscribeRoom = null;
+                }
+                if (!this.enabled || !this.user || !this.db) return;
+
+                const roomRef = this.getRoomRef(roomCode);
+                this.unsubscribeRoom = onSnapshot(roomRef, (snap) => {
+                    if (!snap.exists()) return;
+                    const data = snap.data();
+                    if (data.pinHash === pinHash) {
+                        onUpdate(data.items || [], data.members || []);
+                    }
+                }, (err) => {
+                    if (onError) onError(err);
+                });
+            },
+            async syncItems(roomCode, pinHash, items) {
+                if (!this.enabled || !this.user || !this.db) return;
+                const roomRef = this.getRoomRef(roomCode);
+                await updateDoc(roomRef, {
+                    items: items,
+                    updatedAt: serverTimestamp()
+                });
+            }
+        };
+
+        window.MedKiCloud.init();
+    </script>
+
+    <script>
+        // =========================================================================
+        // 1. КОНФИГУРАЦИЯ КАТЕГОРИЙ, СОВЕТОВ, ПОДПИСОК И 12 УРОКОВ АКАДЕМИИ MEDKI
+        // =========================================================================
+
+        const STORAGE_KEY = 'medki_ios_state_v2';
+
+        // Категории расходов с привязкой к правилу 50/30/20 ('needs' = Базовые нужды, 'wants' = Желания)
+        const EXPENSE_CATEGORIES = {
+            food: { id: 'food', name: 'Еда и продукты', icon: 'shopping-bag', color: '#34C759', bg: 'bg-emerald-500/15', text: 'text-emerald-600 dark:text-emerald-400', bucket: 'needs' },
+            housing: { id: 'housing', name: 'Дом и ЖКХ', icon: 'home', color: '#007AFF', bg: 'bg-blue-500/15', text: 'text-blue-600 dark:text-blue-400', bucket: 'needs' },
+            transport: { id: 'transport', name: 'Транспорт', icon: 'car', color: '#5856D6', bg: 'bg-indigo-500/15', text: 'text-indigo-600 dark:text-indigo-400', bucket: 'needs' },
+            health: { id: 'health', name: 'Здоровье', icon: 'heart-pulse', color: '#FF3B30', bg: 'bg-rose-500/15', text: 'text-rose-600 dark:text-rose-400', bucket: 'needs' },
+            leisure: { id: 'leisure', name: 'Досуг', icon: 'coffee', color: '#FF9500', bg: 'bg-amber-500/15', text: 'text-amber-600 dark:text-amber-400', bucket: 'wants' },
+            subscriptions: { id: 'subscriptions', name: 'Подписки', icon: 'repeat', color: '#AF52DE', bg: 'bg-purple-500/15', text: 'text-purple-600 dark:text-purple-400', bucket: 'wants' },
+            other: { id: 'other', name: 'Прочее', icon: 'sparkles', color: '#8E8E93', bg: 'bg-slate-500/15', text: 'text-slate-600 dark:text-slate-400', bucket: 'wants' }
+        };
+
+        const INCOME_CATEGORIES = {
+            salary: { id: 'salary', name: 'Зарплата', icon: 'briefcase', color: '#34C759', bg: 'bg-emerald-500/15', text: 'text-emerald-600 dark:text-emerald-400' },
+            freelance: { id: 'freelance', name: 'Подработка', icon: 'laptop', color: '#007AFF', bg: 'bg-blue-500/15', text: 'text-blue-600 dark:text-blue-400' },
+            cashback: { id: 'cashback', name: 'Кэшбэк и проценты', icon: 'percent', color: '#5AC8FA', bg: 'bg-sky-500/15', text: 'text-sky-600 dark:text-sky-400' },
+            gift: { id: 'gift', name: 'Подарки / Прочее', icon: 'gift', color: '#AF52DE', bg: 'bg-purple-500/15', text: 'text-purple-600 dark:text-purple-400' }
+        };
+
+        const SUBSCRIPTION_ICONS = {
+            music: { id: 'music', label: 'Музыка / Кино', icon: 'play-circle', color: '#AF52DE', bg: 'bg-purple-500/15', text: 'text-purple-500' },
+            cloud: { id: 'cloud', label: 'Облако / Софт', icon: 'cloud', color: '#007AFF', bg: 'bg-blue-500/15', text: 'text-blue-500' },
+            telecom: { id: 'telecom', label: 'Связь / Интернет', icon: 'wifi', color: '#34C759', bg: 'bg-emerald-500/15', text: 'text-emerald-500' },
+            ecosystem: { id: 'ecosystem', label: 'Экосистема / Доставка', icon: 'sparkles', color: '#FF9500', bg: 'bg-amber-500/15', text: 'text-amber-500' },
+            sport: { id: 'sport', label: 'Фитнес / Здоровье', icon: 'dumbbell', color: '#FF3B30', bg: 'bg-rose-500/15', text: 'text-rose-500' }
+        };
+
+        // Советы дня из лучших книг по финансовой грамотности
+        const DAILY_TIPS = [
+            {
+                book: '«Психология денег» · Морган Хаузел',
+                title: 'Высший дивиденд денег — свободное время',
+                text: 'Умение управлять своим расписанием и говорить «нет» лишнему — самый ценный результат накоплений, который даёт спокойствие и независимость.',
+                tag: 'Книга недели'
+            },
+            {
+                book: '«Самый богатый человек в Вавилоне» · Джордж Клейсон',
+                title: 'Сначала заплати себе',
+                text: 'Откладывайте минимум десятую часть каждого дохода сразу при поступлении денег, а не пытайтесь копить то, что случайно осталось в конце месяца.',
+                tag: 'Золотое правило'
+            },
+            {
+                book: '«Вам нужен бюджет» · Джесси Микам',
+                title: 'Готовьтесь к редким тратам заранее',
+                text: 'Техосмотр, подарки, отпуск или страховка не возникают внезапно. Откладывайте понемногу каждый месяц, чтобы крупные счёта не ломали бюджет.',
+                tag: 'Планирование'
+            },
+            {
+                book: '«Автоматический миллионер» · Дэвид Бах',
+                title: 'Положитесь на автопилот, а не на силу воли',
+                text: 'Настройте автоматические переводы в цели и на накопительный счёт в день зарплаты — так привычка копить работает без ежедневных раздумий.',
+                tag: 'Автоматизация'
+            },
+            {
+                book: '«Кошелёк или жизнь?» · Вики Робин',
+                title: 'Сверяйте покупку с часами вашей жизни',
+                text: 'Переводите цену желаемой вещи в реальное время работы за вычетом расходов на дорогу и сопутствующие траты: так проще отличить ценность от шума.',
+                tag: 'Осознанность'
+            },
+            {
+                book: '«Простой путь к богатству» · Джей Эл Коллинз',
+                title: 'Свобода начинается с отсутствия лишних долгов',
+                text: 'Избавление от дорогих потребительских долгов и создание резерва возвращают вам право выбора и защищают от вынужденных решений.',
+                tag: 'Независимость'
+            },
+            {
+                book: '«Маленькая книга разумного инвестора» · Джон Богл',
+                title: 'Следите за комиссиями и издержками',
+                text: 'Даже 1–2% ежегодных комиссий и лишних издержек на длинной дистанции забирают заметную часть итогового капитала — низкие издержки остаются у вас.',
+                tag: 'Капитал'
+            },
+            {
+                book: '«Умри с нулём» · Билл Перкинс',
+                title: 'Цените подходящее время для впечатлений',
+                text: 'Деньги нужны не ради накопления ради накопления: часть средств стоит направлять на здоровье, семью и яркий опыт, пока для этого есть силы и время.',
+                tag: 'Баланс жизни'
+            },
+            {
+                book: '«Богатый папа, бедный папа» · Роберт Кийосаки',
+                title: 'Различайте активы и пассивы',
+                text: 'Прежде чем брать новую вещь в кредит или подписку, проверьте, приносит ли она доход и пользу или лишь регулярно тянет деньги из бюджета.',
+                tag: 'Мышление'
+            },
+            {
+                book: '«Финансовый стоицизм» · Скотт Гэллоуэй',
+                title: 'Дисциплина важнее краткосрочного ажиотажа',
+                text: 'Регулярные спокойные шаги из месяца в месяц приносят куда более надёжный результат, чем попытки угадать быстрый куш на эмоциях.',
+                tag: 'Дисциплина'
+            }
+        ];
+
+        // 12 подробных интерактивных уроков Академии финансовой грамотности
+        const ACADEMY_LESSONS = [
+            {
+                id: 'rule_50_30_20',
+                title: 'Правило 50 / 30 / 20: база бюджета',
+                duration: '3 мин',
+                level: 'База',
+                icon: 'pie-chart',
+                color: 'text-blue-500 bg-blue-500/15',
+                summary: 'Система Элизабет Уоррен помогает распределять любой доход без жёсткого самоограничения: 50% уходит на обязательные нужды (жильё, еда, транспорт), 30% — на желания и комфорт, а 20% — на сбережения, цели и погашение долгов.',
+                checklist: [
+                    'Посчитайте чистый ежемесячный доход после налогов.',
+                    'Проверьте, не превышают ли обязательные траты 50% дохода.',
+                    'Настройте автоперевод 20% в день зарплаты на отдельный счёт.'
+                ],
+                quiz: [
+                    {
+                        question: 'К какой категории по правилу 50/30/20 относится подписка на онлайн-кинотеатр и поход в кафе?',
+                        options: ['50% — Базовые нужды', '30% — Желания', '20% — Сбережения'],
+                        correct: 1,
+                        explanation: 'Кафе и развлечения улучшают качество жизни, но без них можно прожить, поэтому они относятся к категории «Желания» (30%).'
+                    },
+                    {
+                        question: 'Что делать, если базовые нужды сейчас занимают 65% дохода?',
+                        options: ['Отказаться от сбережений совсем', 'Временно сократить «Желания» до 15–20%, сохранив сбережения', 'Взять кредитку на текущие расходы'],
+                        correct: 1,
+                        explanation: 'Даже если нужды выше 50%, важно сохранить привычку откладывать хотя бы 10–15% за счёт временного сокращения необязательных трат.'
+                    }
+                ]
+            },
+            {
+                id: 'emergency_fund',
+                title: 'Финансовая подушка безопасности',
+                duration: '4 мин',
+                level: 'Защита',
+                icon: 'shield-check',
+                color: 'text-emerald-500 bg-emerald-500/15',
+                summary: 'Финансовая подушка — это неприкосновенный запас денег на случай потери работы, болезни или срочного ремонта. Она снимает тревожность и спасает от дорогих кредитов в кризис.',
+                checklist: [
+                    'Определите сумму обязательных расходов за 1 месяц (без ресторанов и отпусков).',
+                    'Умножьте эту сумму на 3 (минимум) или на 6 (оптимально).',
+                    'Храните подушку на накопительном счёте с быстрым доступом, отдельно от ежедневной карты.'
+                ],
+                quiz: [
+                    {
+                        question: 'Где лучше всего хранить финансовую подушку безопасности?',
+                        options: ['В акциях высокорисковых компаний', 'На накопительном счёте / вкладе с быстрым снятием без потери процентов', 'На обычной дебетовой карте с привязанным Apple Pay'],
+                        correct: 1,
+                        explanation: 'Подушка должна быть ликвидной (доступной за 1 день), защищённой от рыночных падений и отделённой от карты для повседневных покупок.'
+                    }
+                ]
+            },
+            {
+                id: 'subscriptions_trap',
+                title: 'Ловушка подписок и микротрат',
+                duration: '3 мин',
+                level: 'Оптимизация',
+                icon: 'repeat',
+                color: 'text-purple-500 bg-purple-500/15',
+                summary: 'Сервисы специально делают платежи небольшими и автоматическими (299–599 ₽ в месяц), чтобы мозг не воспринимал их как значимую трату. За год 5–6 подписок незаметно забирают сумму, равную стоимости хорошего смартфона или отпуска.',
+                checklist: [
+                    'Занесите все платные сервисы во вкладку «Подписки» в MedKi.',
+                    'Отключите автопродление для сервисов, которыми не пользовались последние 14 дней.',
+                    'Переведите регулярно используемые сервисы на годовой тариф со скидкой 20–40%.'
+                ],
+                quiz: [
+                    {
+                        question: 'Сколько денег за 3 года заберут четыре подписки по 450 ₽ в месяц?',
+                        options: ['16 200 ₽', '64 800 ₽', '21 600 ₽'],
+                        correct: 1,
+                        explanation: '4 × 450 ₽ = 1 800 ₽ в месяц, или 21 600 ₽ в год. За 3 года это 64 800 ₽ без учёта упущенного инвестиционного дохода.'
+                    }
+                ]
+            },
+            {
+                id: 'credits_psk',
+                title: 'Кредиты, рассрочки и полная стоимость (ПСК)',
+                duration: '4 мин',
+                level: 'Кредиты',
+                icon: 'percent',
+                color: 'text-rose-500 bg-rose-500/15',
+                summary: 'Рекламная ставка 5% в договоре часто превращается в 25–35% реальной переплаты из-за обязательных страховок, платных СМС и комиссий. Главный показатель любого кредита — Полная Стоимость Кредита (ПСК), которую банк обязан указывать в квадратной рамке в правом верхнем углу первой страницы договора.',
+                checklist: [
+                    'Всегда смотрите на цифру ПСК в правом верхнем углу первой страницы договора.',
+                    'Помните о «периоде охлаждения» (30 дней в РФ), в течение которого можно отказаться от навязанной страховки.',
+                    'Закрывайте кредиты с самой высокой ПСК досрочно (метод лавины), уменьшая срок или платёж.'
+                ],
+                quiz: [
+                    {
+                        question: 'На какой показатель в кредитном договоре нужно смотреть в первую очередь?',
+                        options: ['На размер ежемесячного платежа в рекламе', 'На Полную Стоимость Кредита (ПСК) в рамке на первой странице', 'На название программы кредитования'],
+                        correct: 1,
+                        explanation: 'Именно ПСК учитывает все скрытые комиссии, страховки и реальную процентную нагрузку на заёмщика.'
+                    }
+                ]
+            },
+            {
+                id: 'compound_interest',
+                title: 'Сложный процент и сила времени',
+                duration: '4 мин',
+                level: 'Рост',
+                icon: 'trending-up',
+                color: 'text-indigo-500 bg-indigo-500/15',
+                summary: 'Сложный процент — это начисление процентов не только на первоначальную сумму, но и на уже накопленный доход. На дистанции в 10–15 лет доход от процентов начинает превышать сумму ваших собственных взносов.',
+                checklist: [
+                    'Не снимайте проценты со вкладов и накопительных счетов — оставляйте их для капитализации.',
+                    'Реинвестируйте дивиденды и купоны по облигациям.',
+                    'Начинайте откладывать хотя бы с 3 000–5 000 ₽ в месяц уже сейчас, не дожидаясь высокой зарплаты.'
+                ],
+                quiz: [
+                    {
+                        question: 'Что сильнее всего влияет на итоговый капитал при сложном проценте?',
+                        options: ['Срок инвестирования и регулярность пополнений', 'Угадывание лучшего дня для входа', 'Хранение денег в наличной валюте дома'],
+                        correct: 0,
+                        explanation: 'Экспоненциальный рост сложного процента раскрывается на дистанции от 5–10 лет благодаря регулярным пополнениям и реинвестированию.'
+                    }
+                ]
+            },
+            {
+                id: 'inflation_protection',
+                title: 'Инфляция и защита покупательной способности',
+                duration: '4 мин',
+                level: 'Защита',
+                icon: 'flame',
+                color: 'text-amber-500 bg-amber-500/15',
+                summary: 'Деньги, лежащие на обычной карте под 0%, каждый год теряют покупательную способность. Ваша личная инфляция зависит от вашей потребительской корзины и часто выше официальной статистики.',
+                checklist: [
+                    'Держите на дебетовой карте только сумму на текущую неделю расходов.',
+                    'Остаток зарплаты сразу переводите на накопительный счёт с ежедневным начислением процентов.',
+                    'Для целей от 1 до 3 лет используйте вклады или фонды денежного рынка (ликвидности).'
+                ],
+                quiz: [
+                    {
+                        question: 'Если инфляция составляет 9% в год, а деньги лежат на счёте под 0%, что происходит с капиталом?',
+                        options: ['Он остаётся неизменным', 'Его реальная покупательная способность падает примерно на 9% в год', 'Он защищён от любых рисков'],
+                        correct: 1,
+                        explanation: 'Номинальная сумма на счёте не меняется, но через год на эти деньги можно купить на 9% меньше товаров и услуг.'
+                    }
+                ]
+            },
+            {
+                id: 'tax_deductions_rf',
+                title: 'Налоговые вычеты в РФ: верните свои 13%',
+                duration: '5 мин',
+                level: 'Лайфхак РФ',
+                icon: 'landmark',
+                color: 'text-emerald-600 bg-emerald-500/15',
+                summary: 'Если вы официально работаете и платите НДФЛ (13–22%), государство возвращает часть уплаченного налога за покупку жилья (до 260 000 ₽ + до 390 000 ₽ по процентам ипотеки), лечение, обучение, фитнес и пополнение ИИС.',
+                checklist: [
+                    'Сохраняйте электронные чеки и договоры из клиник, спортклубов и учебных центров.',
+                    'Оформите социальный вычет упрощённо в личном кабинете ФНС (налoг.ру) за 10 минут.',
+                    'Изучите ИИС-3 для долгосрочных накоплений с налоговым вычетом на взносы и освобождением дохода от налога.'
+                ],
+                quiz: [
+                    {
+                        question: 'Кто имеет право на получение налогового вычета за лечение, обучение или фитнес?',
+                        options: ['Любой гражданин, даже без официального дохода', 'Налоговый резидент РФ, уплачивающий НДФЛ со своих доходов', 'Только пенсионеры'],
+                        correct: 1,
+                        explanation: 'Налоговый вычет — это возврат уже уплаченного вами НДФЛ, поэтому для его получения нужен официальный налогооблагаемый доход.'
+                    }
+                ]
+            },
+            {
+                id: 'irregular_income',
+                title: 'Как копить при нерегулярном доходе',
+                duration: '4 мин',
+                level: 'Фриланс',
+                icon: 'activity',
+                color: 'text-sky-500 bg-sky-500/15',
+                summary: 'Фрилансеры, предприниматели и специалисты на проценте часто тратят всё в удачный месяц и залезают в долги в тихий. Решение — система «Зарплата самому себе» из буферного счёта.',
+                checklist: [
+                    'Рассчитайте свой базовый прожиточный минимум на месяц.',
+                    'Все поступления отправляйте на отдельный накопительный счёт-буфер.',
+                    'Дважды в месяц переводите с буфера на карту фиксированную «зарплату», а излишки оставляйте на пустые месяцы.'
+                ],
+                quiz: [
+                    {
+                        question: 'Главная ошибка при нерегулярном высоком доходе в удачный месяц?',
+                        options: ['Отложить 30% в резервный буфер', 'Резко поднять уровень повседневных трат под пиковый доход', 'Заранее оплатить налоги'],
+                        correct: 1,
+                        explanation: 'Адаптация образа жизни к пиковому доходу приводит к кассовому разрыву, как только поток заказов временно снижается.'
+                    }
+                ]
+            },
+            {
+                id: 'impulse_buying',
+                title: 'Психология импульсивных покупок',
+                duration: '3 мин',
+                level: 'Психология',
+                icon: 'brain',
+                color: 'text-pink-500 bg-pink-500/15',
+                summary: 'Маркетинг использует таймеры скидок, кэшбэк и оплату в один клик, чтобы обойти рациональное мышление. Осознанное потребление возвращает контроль над кошельком без чувства вины.',
+                checklist: [
+                    'Отвяжите банковскую карту от маркетплейсов и приложений доставки.',
+                    'Переводите цену желаемой вещи в часы своей работы.',
+                    'Ходите в продуктовый магазин строго со списком и не на голодный желудок.'
+                ],
+                quiz: [
+                    {
+                        question: 'Вы увидели куртку со скидкой 50% за 8 000 ₽, которую не планировали покупать. Сколько вы сэкономили?',
+                        options: ['8 000 ₽', '0 ₽ — вы потратили 8 000 ₽ на незапланированную вещь', '4 000 ₽'],
+                        correct: 1,
+                        explanation: 'Скидка экономит деньги только тогда, когда покупка была запланирована в бюджете заранее.'
+                    }
+                ]
+            },
+            {
+                id: 'diversification',
+                title: 'Диверсификация и базовые инструменты',
+                duration: '5 мин',
+                level: 'Инвестиции',
+                icon: 'layers',
+                color: 'text-violet-500 bg-violet-500/15',
+                summary: 'Диверсификация — распределение капитала между разными классами активов (вклады, облигации, фонды акций, золото), чтобы падение одного инструмента компенсировалось ростом другого.',
+                checklist: [
+                    'Формируйте инвестиционный портфель только после создания подушки безопасности.',
+                    'Не вкладывайте все средства в акции одной компании или одну валюту.',
+                    'Определите свой горизонт инвестиций: до 1 года — вклады/фонды ликвидности, от 3–5 лет — облигации и акции.'
+                ],
+                quiz: [
+                    {
+                        question: 'В чём главная цель диверсификации портфеля?',
+                        options: ['Гарантировать доходность 100% годовых', 'Снизить риск сильной просадки капитала при падении отдельного актива', 'Избежать уплаты любых налогов'],
+                        correct: 1,
+                        explanation: 'Диверсификация («не класть все яйца в одну корзину») защищает портфель от непредсказуемых событий в отдельной компании или отрасли.'
+                    }
+                ]
+            },
+            {
+                id: 'family_budget',
+                title: 'Семейный бюджет и общие расходы',
+                duration: '4 мин',
+                level: 'Семья',
+                icon: 'users',
+                color: 'text-teal-500 bg-teal-500/15',
+                summary: 'Финансовые разногласия — одна из главных причин стресса в паре. Самая устойчивая модель — гибридная: общий котёл на жильё, еду, детей и совместные цели + личные деньги каждого без отчётов друг перед другом.',
+                checklist: [
+                    'Договоритесь о пропорциональном вкладе в общий бюджет (например, по 50% от дохода каждого).',
+                    'Ведите общий список покупок в MedKi, чтобы не покупать дубли и не выходить за лимит.',
+                    'Проводите 15-минутное финансовое свидание раз в месяц для сверки целей.'
+                ],
+                quiz: [
+                    {
+                        question: 'Какая модель семейного бюджета снижает конфликты из-за личных мелочей?',
+                        options: ['Гибридная: общий счёт на базовые нужды и цели + личные средства у каждого', 'Полное скрытие доходов друг от друга', 'Контроль каждого чека за кофе партнёра'],
+                        correct: 0,
+                        explanation: 'Гибридная модель объединяет усилия для крупных семейных целей и сохраняет личную автономию каждого партнёра.'
+                    }
+                ]
+            },
+            {
+                id: 'smart_goals',
+                title: 'Финансовые цели по системе SMART',
+                duration: '3 мин',
+                level: 'Стратегия',
+                icon: 'flag',
+                color: 'text-orange-500 bg-orange-500/15',
+                summary: 'Мечта «хочу много денег» не работает, потому что мозг не видит шагов. Цель по SMART должна быть Конкретной, Измеримой в рублях, Достижимой, Значимой и Ограниченной по сроку.',
+                checklist: [
+                    'Превратите абстрактное желание в цифру и дату (например: «180 000 ₽ на отпуск к 1 июля»).',
+                    'Разделите итоговую сумму на количество оставшихся месяцев, чтобы узнать ежемесячный взнос.',
+                    'Создайте цель во вкладке «50/30/20» в MedKi и пополняйте её в день зарплаты.'
+                ],
+                quiz: [
+                    {
+                        question: 'Какая формулировка цели составлена правильно по системе SMART?',
+                        options: ['Накопить на машину когда-нибудь', 'Накопить 300 000 ₽ на финансовую подушку за 10 месяцев, откладывая по 30 000 ₽ в месяц', 'Стать финансово независимым в этом году'],
+                        correct: 1,
+                        explanation: 'Здесь есть точная сумма, понятный срок и конкретный ежемесячный шаг.'
+                    }
+                ]
+            }
+        ];
+
+        // =========================================================================
+        // 2. СОСТОЯНИЕ ПРИЛОЖЕНИЯ И ДЕМО-ДАННЫЕ (LOCALSTORAGE)
+        // =========================================================================
+
+        function getRelativeDateISO(daysOffset) {
+            const d = new Date();
+            d.setDate(d.getDate() + daysOffset);
+            return d.toISOString().split('T')[0];
+        }
+
+        function getInitialDemoState() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const pastDate = (dayOffset) => {
+                const date = new Date(year, now.getMonth(), Math.max(1, now.getDate() - dayOffset));
+                return date.toISOString().split('T')[0];
+            };
+
+            return {
+                theme: 'light',
+                isDemo: true,
+                transactions: [
+                    { id: 't1', type: 'income', amount: 115000, category: 'salary', comment: 'Основная зарплата', date: pastDate(10) },
+                    { id: 't2', type: 'income', amount: 22000, category: 'freelance', comment: 'Консультация и дизайн', date: pastDate(4) },
+                    { id: 't3', type: 'expense', amount: 34000, category: 'housing', comment: 'Аренда квартиры и интернет', date: pastDate(9) },
+                    { id: 't4', type: 'expense', amount: 14850, category: 'food', comment: 'ВкусВилл и продукты на неделю', date: pastDate(2) },
+                    { id: 't5', type: 'expense', amount: 6400, category: 'food', comment: 'Супермаркет и фермерский рынок', date: pastDate(7) },
+                    { id: 't6', type: 'expense', amount: 4200, category: 'transport', comment: 'Тройка и такси', date: pastDate(3) },
+                    { id: 't7', type: 'expense', amount: 5900, category: 'leisure', comment: 'Ужин с друзьями и кино', date: pastDate(1) },
+                    { id: 't8', type: 'expense', amount: 1490, category: 'subscriptions', comment: 'Музыка, кино и облако', date: pastDate(5) },
+                    { id: 't9', type: 'expense', amount: 3200, category: 'health', comment: 'Витамины и аптека', date: pastDate(2) },
+                    { id: 't10', type: 'expense', amount: 2650, category: 'other', comment: 'Подарок коллеге', date: pastDate(0) }
+                ],
+                subscriptions: [
+                    {
+                        id: 'sub_1',
+                        name: 'Яндекс Плюс',
+                        price: 399,
+                        cycle: 'monthly',
+                        nextDate: getRelativeDateISO(1), // Завтра — сработает напоминание за 1 день!
+                        iconType: 'ecosystem',
+                        active: true,
+                        remind1Day: true
+                    },
+                    {
+                        id: 'sub_2',
+                        name: 'iCloud+ 200 ГБ',
+                        price: 149,
+                        cycle: 'monthly',
+                        nextDate: getRelativeDateISO(5),
+                        iconType: 'cloud',
+                        active: true,
+                        remind1Day: true
+                    },
+                    {
+                        id: 'sub_3',
+                        name: 'Мобильная связь и 5G',
+                        price: 750,
+                        cycle: 'monthly',
+                        nextDate: getRelativeDateISO(11),
+                        iconType: 'telecom',
+                        active: true,
+                        remind1Day: true
+                    },
+                    {
+                        id: 'sub_4',
+                        name: 'Кинопоиск / Музыка',
+                        price: 2990,
+                        cycle: 'yearly',
+                        nextDate: getRelativeDateISO(42),
+                        iconType: 'music',
+                        active: true,
+                        remind1Day: true
+                    }
+                ],
+                notifiedSubKeys: {},
+                budgets: {
+                    food: 25000,
+                    housing: 36000,
+                    transport: 7000,
+                    health: 6000,
+                    leisure: 12000,
+                    subscriptions: 2500,
+                    other: 5000
+                },
+                goals: [
+                    { id: 'g1', title: 'Подушка безопасности', target: 300000, current: 185000, icon: 'shield', color: '#34C759' },
+                    { id: 'g2', title: 'Отпуск на море', target: 140000, current: 62000, icon: 'plane', color: '#007AFF' },
+                    { id: 'g3', title: 'Новый MacBook', target: 160000, current: 45000, icon: 'laptop', color: '#AF52DE' }
+                ],
+                shoppingSession: {
+                    connected: false,
+                    roomCode: '',
+                    pinHash: '',
+                    userName: 'Я',
+                    members: [],
+                    items: []
+                },
+                completedLessons: ['rule_50_30_20'],
+                checkedChecklistItems: {
+                    'rule_50_30_20_0': true
+                },
+                calcState: {
+                    monthlyDeposit: 15000,
+                    annualRate: 16,
+                    years: 5
+                }
+            };
+        }
+
+        function getCleanEmptyState(currentTheme = 'light') {
+            return {
+                theme: currentTheme,
+                isDemo: false,
+                transactions: [],
+                subscriptions: [],
+                notifiedSubKeys: {},
+                budgets: {
+                    food: 20000,
+                    housing: 30000,
+                    transport: 5000,
+                    health: 5000,
+                    leisure: 10000,
+                    subscriptions: 2000,
+                    other: 5000
+                },
+                goals: [
+                    { id: 'g_init', title: 'Подушка безопасности', target: 150000, current: 0, icon: 'shield', color: '#34C759' }
+                ],
+                shoppingSession: {
+                    connected: false,
+                    roomCode: '',
+                    pinHash: '',
+                    userName: 'Я',
+                    members: [],
+                    items: []
+                },
+                completedLessons: [],
+                checkedChecklistItems: {},
+                calcState: {
+                    monthlyDeposit: 10000,
+                    annualRate: 15,
+                    years: 3
+                }
+            };
+        }
+
+        let appState = loadState();
+        let activeTab = 'dashboard';
+        let txFilterType = 'all';
+        let txFilterCategory = 'all';
+        let txSearchQuery = '';
+        let currentTipIndex = new Date().getDate() % DAILY_TIPS.length;
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    return { ...getInitialDemoState(), ...parsed };
+                }
+            } catch (e) {
+                console.error('Ошибка чтения localStorage:', e);
+            }
+            const initial = getInitialDemoState();
+            saveState(initial);
+            return initial;
+        }
+
+        function saveState(stateToSave = appState) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(stateToSave));
+            } catch (e) {
+                console.error('Ошибка сохранения в localStorage:', e);
+            }
+        }
+
+        // =========================================================================
+        // 3. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ФОРМАТИРОВАНИЯ, ДАТ И УВЕДОМЛЕНИЙ (TOAST)
+        // =========================================================================
+
+        function formatRub(amount) {
+            const num = Number(amount) || 0;
+            const rounded = Math.round(num);
+            return `${rounded.toLocaleString('ru-RU')} ₽`;
+        }
+
+        function formatShortDate(isoDateStr) {
+            if (!isoDateStr) return '';
+            const parts = String(isoDateStr).split('-');
+            if (parts.length !== 3) return isoDateStr;
+            const [y, m, d] = parts.map(Number);
+            if (!y || !m || !d) return isoDateStr;
+            const dt = new Date(y, m - 1, d);
+            return dt.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+        }
+
+        function getDaysUntil(isoDateStr) {
+            if (!isoDateStr) return 999;
+            const parts = String(isoDateStr).split('-');
+            if (parts.length !== 3) return 999;
+            const [y, m, d] = parts.map(Number);
+            if (!y || !m || !d) return 999;
+
+            const now = new Date();
+            const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const targetMidnight = new Date(y, m - 1, d);
+            const diffMs = targetMidnight.getTime() - todayMidnight.getTime();
+            return Math.round(diffMs / (1000 * 60 * 60 * 24));
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const styles = {
+                success: 'bg-slate-900/95 dark:bg-white text-white dark:text-slate-900',
+                danger: 'bg-rose-600 text-white',
+                info: 'bg-ios-blue text-white'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `${styles[type] || styles.success} px-4 py-2.5 rounded-2xl shadow-lg text-xs font-bold text-center animate-fade pointer-events-auto`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.25s ease';
+                setTimeout(() => toast.remove(), 260);
+            }, 2600);
+        }
+
+        // =========================================================================
+        // 4. УПРАВЛЕНИЕ ТЕМОЙ, ФОНОМ И ВКЛАДКАМИ
+        // =========================================================================
+
+        function applyTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('theme-icon');
+            if (appState.theme === 'dark') {
+                html.classList.add('dark');
+                if (icon) icon.setAttribute('data-lucide', 'sun');
+            } else {
+                html.classList.remove('dark');
+                if (icon) icon.setAttribute('data-lucide', 'moon');
+            }
+            lucide.createIcons();
+        }
+
+        function toggleTheme() {
+            appState.theme = appState.theme === 'dark' ? 'light' : 'dark';
+            saveState();
+            applyTheme();
+        }
+
+        function getCurrentMonthLabel() {
+            const months = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+            const now = new Date();
+            return `${months[now.getMonth()]} ${now.getFullYear()}`;
+        }
+
+        function updateNavBadges() {
+            // Бейдж Академии
+            const academyBadge = document.getElementById('academy-badge');
+            if (academyBadge) {
+                if (appState.completedLessons.length < ACADEMY_LESSONS.length) academyBadge.classList.remove('hidden');
+                else academyBadge.classList.add('hidden');
+            }
+
+            // Бейдж подписок (если есть списание сегодня или завтра)
+            const subBadge = document.getElementById('sub-due-badge');
+            if (subBadge) {
+                const hasUrgent = (appState.subscriptions || []).some(s => s.active && getDaysUntil(s.nextDate) <= 1 && getDaysUntil(s.nextDate) >= 0);
+                if (hasUrgent) subBadge.classList.remove('hidden');
+                else subBadge.classList.add('hidden');
+            }
+
+            // Бейдж подключения общего списка покупок
+            const shopDot = document.getElementById('shop-sync-dot');
+            if (shopDot) {
+                if (appState.shoppingSession?.connected) shopDot.classList.remove('hidden');
+                else shopDot.classList.add('hidden');
+            }
+        }
+
+        function switchTab(tabId) {
+            activeTab = tabId;
+            const tabs = ['dashboard', 'transactions', 'subscriptions', 'budgets', 'shopping', 'academy'];
+            const activeSubsCount = (appState.subscriptions || []).filter(s => s.active).length;
+
+            const titles = {
+                dashboard: { title: 'Обзор', sub: `MedKi · ${getCurrentMonthLabel()}` },
+                transactions: { title: 'Операции', sub: `Всего записей: ${appState.transactions.length}` },
+                subscriptions: { title: 'Подписки', sub: `Активных сервисов: ${activeSubsCount}` },
+                budgets: { title: 'Цели и бюджет', sub: 'Правило 50 / 30 / 20' },
+                shopping: { title: 'Список покупок', sub: appState.shoppingSession?.connected ? `Комната: ${appState.shoppingSession.roomCode} · Защищено` : 'Совместный доступ по сети' },
+                academy: { title: 'Академия', sub: `Пройдено ${appState.completedLessons.length} из ${ACADEMY_LESSONS.length} уроков` }
+            };
+
+            document.getElementById('header-title').textContent = titles[tabId].title;
+            document.getElementById('header-subtitle').textContent = titles[tabId].sub;
+
+            tabs.forEach(t => {
+                const el = document.getElementById(`tab-${t}`);
+                if (!el) return;
+                if (t === tabId) {
+                    el.classList.remove('text-ios-gray');
+                    el.classList.add('text-ios-blue');
+                    el.querySelector('span').classList.replace('font-medium', 'font-semibold');
+                } else {
+                    el.classList.remove('text-ios-blue');
+                    el.classList.add('text-ios-gray');
+                    el.querySelector('span').classList.replace('font-semibold', 'font-medium');
+                }
+            });
+
+            const fab = document.getElementById('fab-add');
+            if (tabId === 'dashboard' || tabId === 'transactions') {
+                fab.classList.remove('hidden');
+            } else {
+                fab.classList.add('hidden');
+            }
+
+            updateNavBadges();
+            renderActiveTab();
+            document.getElementById('main-content').scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // =========================================================================
+        // 5. РАСЧЁТ ФИНАНСОВЫХ ПОКАЗАТЕЛЕЙ
+        // =========================================================================
+
+        function getFinancialMetrics() {
+            const now = new Date();
+            const currentYearMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+
+            let totalBalance = 0;
+            let monthIncome = 0;
+            let monthExpense = 0;
+            const expenseByCategory = {};
+
+            Object.keys(EXPENSE_CATEGORIES).forEach(k => expenseByCategory[k] = 0);
+
+            appState.transactions.forEach(tx => {
+                const amt = Number(tx.amount) || 0;
+                if (tx.type === 'income') {
+                    totalBalance += amt;
+                    if (tx.date && tx.date.startsWith(currentYearMonth)) {
+                        monthIncome += amt;
+                    }
+                } else {
+                    totalBalance -= amt;
+                    if (tx.date && tx.date.startsWith(currentYearMonth)) {
+                        monthExpense += amt;
+                        if (expenseByCategory[tx.category] !== undefined) {
+                            expenseByCategory[tx.category] += amt;
+                        } else {
+                            expenseByCategory.other += amt;
+                        }
+                    }
+                }
+            });
+
+            if (monthIncome === 0 && monthExpense === 0 && appState.transactions.length > 0) {
+                appState.transactions.forEach(tx => {
+                    const amt = Number(tx.amount) || 0;
+                    if (tx.type === 'income') monthIncome += amt;
+                    else {
+                        monthExpense += amt;
+                        expenseByCategory[tx.category] = (expenseByCategory[tx.category] || 0) + amt;
+                    }
+                });
+            }
+
+            return { totalBalance, monthIncome, monthExpense, expenseByCategory };
+        }
+
+        // =========================================================================
+        // 6. РЕНДЕР ВКЛАДКИ 1: «ОБЗОР» (DASHBOARD)
+        // =========================================================================
+
+        function renderDashboard() {
+            const { totalBalance, monthIncome, monthExpense, expenseByCategory } = getFinancialMetrics();
+            const savingsRate = monthIncome > 0 ? Math.max(0, Math.round(((monthIncome - monthExpense) / monthIncome) * 100)) : 0;
+
+            const sortedCats = Object.entries(expenseByCategory)
+                .filter(([, val]) => val > 0)
+                .sort((a, b) => b[1] - a[1]);
+
+            const radius = 54;
+            const circumference = 2 * Math.PI * radius;
+            let cumulativePercent = 0;
+
+            let svgSegments = '';
+            if (monthExpense > 0 && sortedCats.length > 0) {
+                sortedCats.forEach(([catKey, val]) => {
+                    const cat = EXPENSE_CATEGORIES[catKey];
+                    const percent = val / monthExpense;
+                    const strokeDasharray = `${Math.max(0, percent * circumference - 3)} ${circumference}`;
+                    const strokeDashoffset = -cumulativePercent * circumference;
+                    cumulativePercent += percent;
+
+                    svgSegments += `
+                        <circle cx="70" cy="70" r="${radius}" fill="transparent"
+                            stroke="${cat.color}" stroke-width="16" stroke-linecap="round"
+                            stroke-dasharray="${strokeDasharray}" stroke-dashoffset="${strokeDashoffset}"
+                            class="transition-all duration-500" />
+                    `;
+                });
+            } else {
+                svgSegments = `<circle cx="70" cy="70" r="${radius}" fill="transparent" stroke="currentColor" stroke-width="16" class="text-slate-200 dark:text-slate-800" />`;
+            }
+
+            const recentTransactions = [...appState.transactions]
+                .sort((a, b) => new Date(b.date) - new Date(a.date))
+                .slice(0, 4);
+
+            // Ближайшая подписка для компактного виджета на главном экране
+            const nextSub = [...(appState.subscriptions || [])]
+                .filter(s => s.active)
+                .sort((a, b) => new Date(a.nextDate) - new Date(b.nextDate))[0];
+
+            return `
+                ${appState.isDemo ? `
+                <div class="bg-blue-500/10 border border-blue-500/20 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 text-xs text-blue-700 dark:text-blue-300 font-medium">
+                        <i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i>
+                        <span>Загружены демо-данные MedKi</span>
+                    </div>
+                    <button onclick="confirmClearDemo()" class="ios-press text-xs font-bold text-ios-blue bg-white dark:bg-ios-darkCard px-2.5 py-1 rounded-lg shadow-xs shrink-0">
+                        Очистить
+                    </button>
+                </div>` : ''}
+
+                <!-- Карточка общего баланса -->
+                <section class="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 dark:from-[#1C1C1E] dark:via-[#252529] dark:to-[#18181A] text-white rounded-[26px] p-5 shadow-ios-lg relative overflow-hidden border border-white/10">
+                    <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-ios-blue/25 blur-2xl pointer-events-none"></div>
+                    <div class="absolute -left-8 -bottom-10 w-36 h-36 rounded-full bg-ios-green/15 blur-2xl pointer-events-none"></div>
+                    
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-medium text-slate-300">Общий баланс</span>
+                        <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/10 text-emerald-300">
+                            Сбережения: ${savingsRate}%
+                        </span>
+                    </div>
+                    <div class="text-[30px] font-extrabold tracking-tight mb-5">
+                        ${formatRub(totalBalance)}
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-white/10 backdrop-blur-md rounded-2xl p-3">
+                            <div class="flex items-center gap-1.5 text-emerald-400 text-xs font-medium mb-1">
+                                <div class="w-5 h-5 rounded-full bg-emerald-500/20 flex items-center justify-center">
+                                    <i data-lucide="arrow-down-left" class="w-3.5 h-3.5"></i>
+                                </div>
+                                <span>Доходы</span>
+                            </div>
+                            <p class="text-base font-bold">${formatRub(monthIncome)}</p>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur-md rounded-2xl p-3">
+                            <div class="flex items-center gap-1.5 text-rose-400 text-xs font-medium mb-1">
+                                <div class="w-5 h-5 rounded-full bg-rose-500/20 flex items-center justify-center">
+                                    <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                                </div>
+                                <span>Расходы</span>
+                            </div>
+                            <p class="text-base font-bold">${formatRub(monthExpense)}</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Виджет ближайшей подписки -->
+                ${nextSub ? `
+                <section onclick="switchTab('subscriptions')" class="ios-press cursor-pointer bg-white dark:bg-ios-darkCard rounded-[22px] p-3.5 shadow-ios border border-black/5 dark:border-white/5 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-10 h-10 rounded-2xl bg-purple-500/15 text-purple-500 flex items-center justify-center shrink-0">
+                            <i data-lucide="bell-ring" class="w-5 h-5"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-ios-gray">Ближайшее списание</p>
+                            <p class="text-sm font-bold truncate">${nextSub.name} · <span class="text-ios-purple">${formatRub(nextSub.price)}</span></p>
+                        </div>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <span class="text-xs font-bold px-2.5 py-1 rounded-xl ${getDaysUntil(nextSub.nextDate) <= 1 ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400' : 'bg-ios-bg dark:bg-ios-darkCardElevated text-slate-700 dark:text-slate-200'}">
+                            ${formatDaysLabel(getDaysUntil(nextSub.nextDate))}
+                        </span>
+                    </div>
+                </section>
+                ` : ''}
+
+                <!-- Диаграмма расходов по категориям -->
+                <section class="bg-white dark:bg-ios-darkCard rounded-[24px] p-5 shadow-ios border border-black/5 dark:border-white/5">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-[17px] font-bold">Расходы по категориям</h2>
+                        <button onclick="switchTab('budgets')" class="ios-press text-xs font-semibold text-ios-blue">Лимиты</button>
+                    </div>
+
+                    ${monthExpense > 0 ? `
+                    <div class="flex items-center gap-4">
+                        <div class="relative w-[140px] h-[140px] shrink-0 flex items-center justify-center">
+                            <svg width="140" height="140" viewBox="0 0 140 140" class="-rotate-90">
+                                ${svgSegments}
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-2">
+                                <span class="text-[10px] font-medium text-ios-gray">Потрачено</span>
+                                <span class="text-xs font-extrabold leading-tight mt-0.5">${formatRub(monthExpense)}</span>
+                            </div>
+                        </div>
+
+                        <div class="flex-1 space-y-2.5 overflow-hidden">
+                            ${sortedCats.slice(0, 5).map(([catKey, val]) => {
+                                const cat = EXPENSE_CATEGORIES[catKey];
+                                const pct = Math.round((val / monthExpense) * 100);
+                                return `
+                                    <div class="flex items-center justify-between text-xs">
+                                        <div class="flex items-center gap-2 min-w-0">
+                                            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${cat.color}"></span>
+                                            <span class="truncate font-medium text-slate-700 dark:text-slate-200">${cat.name}</span>
+                                        </div>
+                                        <div class="text-right shrink-0 ml-2">
+                                            <span class="font-bold">${pct}%</span>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                    ` : `
+                    <div class="text-center py-6 text-ios-gray">
+                        <p class="text-sm font-medium">Пока нет расходов за этот период</p>
+                        <p class="text-xs mt-1">Нажмите «+ Операция», чтобы добавить первую запись</p>
+                    </div>
+                    `}
+                </section>
+
+                <!-- Последние операции -->
+                <section class="bg-white dark:bg-ios-darkCard rounded-[24px] p-5 shadow-ios border border-black/5 dark:border-white/5">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="text-[17px] font-bold">Последние операции</h2>
+                        <button onclick="switchTab('transactions')" class="ios-press text-xs font-semibold text-ios-blue">Все (${appState.transactions.length})</button>
+                    </div>
+
+                    ${recentTransactions.length > 0 ? `
+                    <div class="divide-y divide-ios-separator dark:divide-ios-darkSeparator">
+                        ${recentTransactions.map(tx => renderTransactionRow(tx, false)).join('')}
+                    </div>
+                    ` : `
+                    <div class="text-center py-6 text-ios-gray text-xs">
+                        Список операций пуст
+                    </div>
+                    `}
+                </section>
+            `;
+        }
+
+        function nextTip() {
+            currentTipIndex = (currentTipIndex + 1) % DAILY_TIPS.length;
+            renderActiveTab();
+        }
+
+        // =========================================================================
+        // 7. РЕНДЕР ВКЛАДКИ 2: «ОПЕРАЦИИ» (TRANSACTIONS)
+        // =========================================================================
+
+        function renderTransactionRow(tx, showDelete = true) {
+            const isIncome = tx.type === 'income';
+            const cat = isIncome
+                ? (INCOME_CATEGORIES[tx.category] || INCOME_CATEGORIES.gift)
+                : (EXPENSE_CATEGORIES[tx.category] || EXPENSE_CATEGORIES.other);
+
+            return `
+                <div class="py-3 first:pt-1 last:pb-1 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-10 h-10 rounded-2xl ${cat.bg} ${cat.text} flex items-center justify-center shrink-0">
+                            <i data-lucide="${cat.icon}" class="w-5 h-5"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-sm font-semibold truncate">${tx.comment || cat.name}</p>
+                            <p class="text-xs text-ios-gray truncate">${cat.name} · ${formatShortDate(tx.date)}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2.5 shrink-0">
+                        <span class="text-sm font-bold ${isIncome ? 'text-ios-green' : 'text-slate-900 dark:text-white'}">
+                            ${isIncome ? '+' : '−'}${formatRub(tx.amount)}
+                        </span>
+                        ${showDelete ? `
+                        <button onclick="deleteTransaction('${tx.id}')" aria-label="Удалить операцию" class="ios-press w-8 h-8 rounded-xl bg-rose-500/10 text-ios-red flex items-center justify-center">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderTransactions() {
+            const filtered = appState.transactions
+                .filter(tx => {
+                    if (txFilterType !== 'all' && tx.type !== txFilterType) return false;
+                    if (txFilterCategory !== 'all' && tx.category !== txFilterCategory) return false;
+                    if (txSearchQuery.trim() !== '') {
+                        const q = txSearchQuery.toLowerCase();
+                        const catName = (tx.type === 'income'
+                            ? INCOME_CATEGORIES[tx.category]?.name
+                            : EXPENSE_CATEGORIES[tx.category]?.name) || '';
+                        const comment = (tx.comment || '').toLowerCase();
+                        return comment.includes(q) || catName.toLowerCase().includes(q) || String(tx.amount).includes(q);
+                    }
+                    return true;
+                })
+                .sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            const allCategories = { ...EXPENSE_CATEGORIES, ...INCOME_CATEGORIES };
+
+            return `
+                <div class="relative">
+                    <i data-lucide="search" class="w-4 h-4 text-ios-gray absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" value="${txSearchQuery}" oninput="updateTxSearch(this.value)"
+                        placeholder="Поиск по комментарию, сумме, категории..."
+                        class="w-full bg-white dark:bg-ios-darkCard pl-10 pr-4 py-2.5 rounded-2xl text-sm border border-black/5 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-ios-blue">
+                </div>
+
+                <div class="bg-slate-200/80 dark:bg-ios-darkCard p-1 rounded-xl grid grid-cols-3 gap-1">
+                    <button onclick="setTxTypeFilter('all')" class="py-1.5 rounded-lg text-xs font-semibold transition-all ${txFilterType === 'all' ? 'bg-white dark:bg-ios-darkCardElevated shadow-xs text-slate-900 dark:text-white' : 'text-ios-gray'}">
+                        Все
+                    </button>
+                    <button onclick="setTxTypeFilter('expense')" class="py-1.5 rounded-lg text-xs font-semibold transition-all ${txFilterType === 'expense' ? 'bg-white dark:bg-ios-darkCardElevated shadow-xs text-slate-900 dark:text-white' : 'text-ios-gray'}">
+                        Расходы
+                    </button>
+                    <button onclick="setTxTypeFilter('income')" class="py-1.5 rounded-lg text-xs font-semibold transition-all ${txFilterType === 'income' ? 'bg-white dark:bg-ios-darkCardElevated shadow-xs text-slate-900 dark:text-white' : 'text-ios-gray'}">
+                        Доходы
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                    <button onclick="setTxCategoryFilter('all')" class="ios-press px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 border ${txFilterCategory === 'all' ? 'bg-ios-blue text-white border-ios-blue' : 'bg-white dark:bg-ios-darkCard text-slate-700 dark:text-slate-300 border-black/5 dark:border-white/10'}">
+                        Все категории
+                    </button>
+                    ${Object.values(allCategories).map(cat => `
+                        <button onclick="setTxCategoryFilter('${cat.id}')" class="ios-press px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 border flex items-center gap-1.5 ${txFilterCategory === cat.id ? 'bg-ios-blue text-white border-ios-blue' : 'bg-white dark:bg-ios-darkCard text-slate-700 dark:text-slate-300 border-black/5 dark:border-white/10'}">
+                            <span>${cat.name}</span>
+                        </button>
+                    `).join('')}
+                </div>
+
+                <section class="bg-white dark:bg-ios-darkCard rounded-[24px] p-4 shadow-ios border border-black/5 dark:border-white/5">
+                    ${filtered.length > 0 ? `
+                    <div class="divide-y divide-ios-separator dark:divide-ios-darkSeparator">
+                        ${filtered.map(tx => renderTransactionRow(tx, true)).join('')}
+                    </div>
+                    ` : `
+                    <div class="text-center py-10 text-ios-gray">
+                        <i data-lucide="inbox" class="w-10 h-10 mx-auto mb-2 opacity-40"></i>
+                        <p class="text-sm font-semibold">Операции не найдены</p>
+                        <p class="text-xs mt-1">Попробуйте изменить фильтр или добавьте новую запись</p>
+                    </div>
+                    `}
+                </section>
+            `;
+        }
+
+        function updateTxSearch(val) {
+            txSearchQuery = val;
+            renderActiveTab();
+        }
+        function setTxTypeFilter(type) {
+            txFilterType = type;
+            renderActiveTab();
+        }
+        function setTxCategoryFilter(catId) {
+            txFilterCategory = catId;
+            renderActiveTab();
+        }
+
+        function deleteTransaction(id) {
+            appState.transactions = appState.transactions.filter(t => t.id !== id);
+            saveState();
+            document.getElementById('header-subtitle').textContent = `Всего записей: ${appState.transactions.length}`;
+            renderActiveTab();
+            showToast('Операция удалена, баланс пересчитан', 'danger');
+        }
+
+        // =========================================================================
+        // 7.5. РЕНДЕР ВКЛАДКИ «ПОДПИСКИ» И СИСТЕМА УВЕДОМЛЕНИЙ ЗА 1 ДЕНЬ ДО ПРОДЛЕНИЯ
+        // =========================================================================
+
+        function formatDaysLabel(days) {
+            if (days < 0) return 'Просрочено';
+            if (days === 0) return 'Сегодня';
+            if (days === 1) return 'Завтра (через 1 дн.)';
+            if (days >= 2 && days <= 4) return `Через ${days} дня`;
+            return `Через ${days} дн.`;
+        }
+
+        function checkSubscriptionNotifications(forceTest = false) {
+            const subs = appState.subscriptions || [];
+            const todayKey = new Date().toISOString().split('T')[0];
+
+            if (forceTest) {
+                const sample = subs.find(s => s.active) || { name: 'Яндекс Плюс', price: 399, nextDate: getRelativeDateISO(1) };
+                const title = `MedKi: Завтра продление «${sample.name}»`;
+                const body = `Запланировано списание ${formatRub(sample.price)} (${formatShortDate(sample.nextDate)}). Проверьте баланс карты.`;
+                triggerPushAndBanner(title, body);
+                return;
+            }
+
+            subs.forEach(sub => {
+                if (!sub.active || !sub.remind1Day) return;
+                const days = getDaysUntil(sub.nextDate);
+                const notifyTag = `${sub.id}_${sub.nextDate}_${todayKey}`;
+
+                if ((days === 1 || days === 0) && !appState.notifiedSubKeys[notifyTag]) {
+                    appState.notifiedSubKeys[notifyTag] = true;
+                    saveState();
+                    const whenText = days === 1 ? 'Завтра' : 'Сегодня';
+                    const title = `MedKi: ${whenText} продление «${sub.name}»`;
+                    const body = `Списание ${formatRub(sub.price)} (${formatShortDate(sub.nextDate)}). Не забудьте проверить подписку.`;
+                    triggerPushAndBanner(title, body);
+                }
+            });
+        }
+
+        function triggerPushAndBanner(title, body) {
+            // 1. Внутриприложенческий iOS-баннер
+            const banner = document.getElementById('subscription-alert-banner');
+            const bTitle = document.getElementById('sub-banner-title');
+            const bText = document.getElementById('sub-banner-text');
+            if (banner && bTitle && bText) {
+                bTitle.textContent = title;
+                bText.textContent = body;
+                banner.classList.remove('hidden');
+                lucide.createIcons();
+            }
+
+            // 2. Системное Web Push / Notification уведомление
+            if ('Notification' in window && Notification.permission === 'granted') {
+                try {
+                    new Notification(title, {
+                        body: body,
+                        tag: 'medki-sub-reminder'
+                    });
+                } catch (e) {
+                    // Fallback через Service Worker если прямой конструктор ограничен на мобильном
+                    if (navigator.serviceWorker?.controller) {
+                        navigator.serviceWorker.ready.then(reg => {
+                            reg.showNotification(title, { body });
+                        }).catch(() => {});
+                    }
+                }
+            }
+        }
+
+        function dismissSubBanner() {
+            const banner = document.getElementById('subscription-alert-banner');
+            if (banner) banner.classList.add('hidden');
+        }
+
+        async function requestNotificationPermission() {
+            if (!('Notification' in window)) {
+                showToast('Уведомления работают внутри баннеров MedKi', 'info');
+                return;
+            }
+            const perm = await Notification.requestPermission();
+            if (perm === 'granted') {
+                showToast('Push-уведомления за 1 день включены!');
+                renderActiveTab();
+            } else {
+                showToast('Разрешите уведомления в настройках Safari / браузера', 'danger');
+            }
+        }
+
+        function renderSubscriptions() {
+            const subs = [...(appState.subscriptions || [])].sort((a, b) => new Date(a.nextDate) - new Date(b.nextDate));
+            const activeSubs = subs.filter(s => s.active);
+
+            const monthlyBurn = activeSubs.reduce((sum, s) => {
+                const price = Number(s.price) || 0;
+                return sum + (s.cycle === 'yearly' ? price / 12 : price);
+            }, 0);
+            const yearlyBurn = monthlyBurn * 12;
+
+            const permStatus = ('Notification' in window) ? Notification.permission : 'unsupported';
+
+            return `
+                <!-- Сводная карточка расходов на подписки -->
+                <section class="bg-gradient-to-br from-purple-600 via-indigo-600 to-blue-600 text-white rounded-[26px] p-5 shadow-ios-lg relative overflow-hidden">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-medium text-purple-100">Расходы на подписки в месяц</span>
+                        <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/15">
+                            ${activeSubs.length} активных
+                        </span>
+                    </div>
+                    <div class="text-[30px] font-extrabold tracking-tight mb-4">
+                        ${formatRub(monthlyBurn)} <span class="text-sm font-medium text-purple-200">/ мес</span>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-md rounded-2xl p-3 flex items-center justify-between text-xs">
+                        <span class="text-purple-100">За год набегает:</span>
+                        <span class="text-sm font-extrabold">${formatRub(yearlyBurn)}</span>
+                    </div>
+                </section>
+
+                <!-- Панель управления Push-уведомлениями за 1 день до продления -->
+                <section class="bg-white dark:bg-ios-darkCard rounded-[22px] p-4 shadow-ios border border-black/5 dark:border-white/5 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center shrink-0">
+                                <i data-lucide="bell-ring" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-bold">Уведомления за 1 день</h3>
+                                <p class="text-[11px] text-ios-gray">
+                                    ${permStatus === 'granted' ? 'Системные пуши активны' : 'Напомнит перед автосписанием'}
+                                </p>
+                            </div>
+                        </div>
+                        <button onclick="checkSubscriptionNotifications(true)" class="ios-press px-3 py-1.5 rounded-xl bg-ios-bg dark:bg-ios-darkCardElevated text-xs font-bold text-ios-blue shrink-0">
+                            Тест пуша
+                        </button>
+                    </div>
+
+                    ${permStatus !== 'granted' ? `
+                    <button onclick="requestNotificationPermission()" class="ios-press w-full py-2.5 px-3 rounded-xl bg-ios-blue/10 text-ios-blue text-xs font-bold flex items-center justify-center gap-1.5">
+                        <i data-lucide="bell-plus" class="w-4 h-4"></i>
+                        <span>Включить системные уведомления iOS / PWA</span>
+                    </button>
+                    ` : ''}
+                </section>
+
+                <!-- Список подписок -->
+                <section class="bg-white dark:bg-ios-darkCard rounded-[24px] p-5 shadow-ios border border-black/5 dark:border-white/5">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h2 class="text-[17px] font-bold">Мои подписки</h2>
+                            <p class="text-xs text-ios-gray">Отсортированы по дате продления</p>
+                        </div>
+                        <button onclick="openSubscriptionModal()" class="ios-press bg-ios-blue text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1 shadow-sm">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                            <span>Добавить</span>
+                        </button>
+                    </div>
+
+                    ${subs.length > 0 ? `
+                    <div class="space-y-3">
+                        ${subs.map(sub => {
+                            const iconCfg = SUBSCRIPTION_ICONS[sub.iconType] || SUBSCRIPTION_ICONS.music;
+                            const days = getDaysUntil(sub.nextDate);
+                            const isUrgent = sub.active && days <= 1 && days >= 0;
+
+                            return `
+                                <div class="rounded-2xl p-3.5 border transition-all ${sub.active ? 'bg-ios-bg dark:bg-ios-darkCardElevated border-transparent' : 'bg-slate-100/50 dark:bg-ios-darkCard border-dashed border-slate-300 dark:border-slate-700 opacity-65'}">
+                                    <div class="flex items-center justify-between gap-3 mb-2.5">
+                                        <div class="flex items-center gap-3 min-w-0">
+                                            <div class="w-10 h-10 rounded-2xl ${iconCfg.bg} ${iconCfg.text} flex items-center justify-center shrink-0">
+                                                <i data-lucide="${iconCfg.icon}" class="w-5 h-5"></i>
+                                            </div>
+                                            <div class="min-w-0">
+                                                <div class="flex items-center gap-1.5">
+                                                    <h3 class="text-sm font-bold truncate">${sub.name}</h3>
+                                                    ${sub.remind1Day && sub.active ? `<i data-lucide="bell" class="w-3 h-3 text-amber-500 shrink-0"></i>` : ''}
+                                                </div>
+                                                <p class="text-xs text-ios-gray">
+                                                    Продление: <strong class="${isUrgent ? 'text-amber-600 dark:text-amber-400' : 'text-slate-700 dark:text-slate-300'}">${formatShortDate(sub.nextDate)}</strong> · ${formatDaysLabel(days)}
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div class="text-right shrink-0">
+                                            <p class="text-sm font-extrabold">${formatRub(sub.price)}</p>
+                                            <p class="text-[10px] text-ios-gray">${sub.cycle === 'yearly' ? 'в год' : 'в мес'}</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex items-center justify-between pt-2 border-t border-black/5 dark:border-white/5 text-xs">
+                                        <button onclick="toggleSubscriptionActive('${sub.id}')" class="ios-press font-semibold flex items-center gap-1.5 ${sub.active ? 'text-ios-green' : 'text-ios-gray'}">
+                                            <i data-lucide="${sub.active ? 'check-circle-2' : 'pause-circle'}" class="w-3.5 h-3.5"></i>
+                                            <span>${sub.active ? 'Активна' : 'На паузе'}</span>
+                                        </button>
+                                        <div class="flex items-center gap-2">
+                                            <button onclick="renewSubscriptionNextCycle('${sub.id}')" class="ios-press px-2.5 py-1 rounded-lg bg-white dark:bg-ios-darkCard font-semibold text-ios-blue shadow-2xs">
+                                                Продлена ✓
+                                            </button>
+                                            <button onclick="openSubscriptionModal('${sub.id}')" aria-label="Редактировать подписку" class="ios-press p-1.5 text-ios-gray hover:text-ios-blue">
+                                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                            </button>
+                                            <button onclick="deleteSubscription('${sub.id}')" aria-label="Удалить подписку" class="ios-press p-1.5 text-ios-gray hover:text-ios-red">
+                                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                    ` : `
+                    <div class="text-center py-8 text-ios-gray">
+                        <p class="text-sm font-semibold">Подписок пока нет</p>
+                        <p class="text-xs mt-1">Добавьте сервисы, чтобы MedKi предупреждал за день до списания</p>
+                    </div>
+                    `}
+                </section>
+            `;
+        }
+
+        function toggleSubscriptionActive(subId) {
+            const sub = appState.subscriptions.find(s => s.id === subId);
+            if (!sub) return;
+            sub.active = !sub.active;
+            saveState();
+            updateNavBadges();
+            renderActiveTab();
+            showToast(sub.active ? `Подписка «${sub.name}» возобновлена` : `Подписка «${sub.name}» на паузе`, 'info');
+        }
+
+        function renewSubscriptionNextCycle(subId) {
+            const sub = appState.subscriptions.find(s => s.id === subId);
+            if (!sub) return;
+            const [y, m, d] = sub.nextDate.split('-').map(Number);
+            const next = new Date(y, m - 1, d);
+            if (sub.cycle === 'yearly') next.setFullYear(next.getFullYear() + 1);
+            else next.setMonth(next.getMonth() + 1);
+            sub.nextDate = next.toISOString().split('T')[0];
+
+            // Также записываем списание в историю операций
+            appState.transactions.unshift({
+                id: 'tx_sub_' + Date.now(),
+                type: 'expense',
+                amount: Number(sub.price),
+                category: 'subscriptions',
+                comment: `Подписка: ${sub.name}`,
+                date: new Date().toISOString().split('T')[0]
+            });
+
+            saveState();
+            updateNavBadges();
+            renderActiveTab();
+            showToast(`Продлено до ${formatShortDate(sub.nextDate)} и записано в расходы`);
+        }
+
+        function deleteSubscription(subId) {
+            appState.subscriptions = appState.subscriptions.filter(s => s.id !== subId);
+            saveState();
+            updateNavBadges();
+            renderActiveTab();
+            showToast('Подписка удалена', 'danger');
+        }
+
+        function openSubscriptionModal(editId = null) {
+            const existing = editId ? appState.subscriptions.find(s => s.id === editId) : null;
+            const defaultDate = existing ? existing.nextDate : getRelativeDateISO(7);
+
+            showModal(`
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-xl font-extrabold">${existing ? 'Редактировать подписку' : 'Новая подписка'}</h2>
+                    <button onclick="hideModalForce()" class="ios-press w-8 h-8 rounded-full bg-slate-200 dark:bg-ios-darkCardElevated flex items-center justify-center text-ios-gray">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <form onsubmit="submitSubscriptionForm(event, '${editId || ''}')" class="space-y-4">
+                    <div>
+                        <label class="text-xs font-semibold text-ios-gray block mb-1">Название сервиса</label>
+                        <input id="sub-name-input" type="text" required value="${existing ? existing.name : ''}" placeholder="Например, Яндекс Плюс или iCloud+"
+                            class="w-full bg-white dark:bg-ios-darkCardElevated px-4 py-3 rounded-2xl text-sm font-semibold border border-black/5 dark:border-white/10 focus:outline-none">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="text-xs font-semibold text-ios-gray block mb-1">Стоимость (₽)</label>
+                            <input id="sub-price-input" type="number" inputmode="decimal" min="1" required value="${existing ? existing.price : ''}" placeholder="399"
+                                class="w-full bg-white dark:bg-ios-darkCardElevated px-4 py-3 rounded-2xl text-base font-extrabold border border-black/5 dark:border-white/10 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="text-xs font-semibold text-ios-gray block mb-1">Период оплаты</label>
+                            <select id="sub-cycle-input" class="w-full bg-white dark:bg-ios-darkCardElevated px-3 py-3.5 rounded-2xl text-xs font-bold border border-black/5 dark:border-white/10 focus:outline-none">
+                                <option value="monthly" ${!existing || existing.cycle === 'monthly' ? 'selected' : ''}>Ежемесячно</option>
+                                <option value="yearly" ${existing && existing.cycle === 'yearly' ? 'selected' : ''}>Раз в год</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="text-xs font-semibold text-ios-gray block mb-1">Дата продления</label>
+                            <input id="sub-date-input" type="date" required value="${defaultDate}"
+                                class="w-full bg-white dark:bg-ios-darkCardElevated px-3 py-2.5 rounded-xl text-xs font-semibold border border-black/5 dark:border-white/10 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="text-xs font-semibold text-ios-gray block mb-1">Категория</label>
+                            <select id="sub-icon-input" class="w-full bg-white dark:bg-ios-darkCardElevated px-3 py-2.5 rounded-xl text-xs font-semibold border border-black/5 dark:border-white/10 focus:outline-none">
+                                ${Object.values(SUBSCRIPTION_ICONS).map(ic => `
+                                    <option value="${ic.id}" ${existing && existing.iconType === ic.id ? 'selected' : ''}>${ic.label}</option>
+                                `).join('')}
+                            </select>
+                        </div>
+                    </div>
+
+                    <label class="flex items-center justify-between bg-white dark:bg-ios-darkCardElevated p-3.5 rounded-2xl border border-black/5 dark:border-white/10 cursor-pointer">
+                        <div class="flex items-center gap-2.5">
+                            <i data-lucide="bell-ring" class="w-4 h-4 text-amber-500"></i>
+                            <span class="text-xs font-bold">Уведомить за 1 день до списания</span>
+                        </div>
+                        <input id="sub-remind-input" type="checkbox" ${!existing || existing.remind1Day ? 'checked' : ''} class="w-5 h-5 accent-ios-blue rounded">
+                    </label>
+
+                    <button type="submit" class="ios-press w-full bg-ios-blue text-white py-3.5 rounded-2xl font-bold text-sm shadow-lg shadow-blue-500/25">
+                        ${existing ? 'Сохранить изменения' : 'Добавить подписку'}
+                    </button>
+                </form>
+            `);
+        }
+
+        function submitSubscriptionForm(e, editId) {
+            e.preventDefault();
+            const name = document.getElementById('sub-name-input').value.trim();
+            const price = Number(document.getElementById('sub-price-input').value);
+            const cycle = document.getElementById('sub-cycle-input').value;
+            const nextDate = document.getElementById('sub-date-input').value;
+            const iconType = document.getElementById('sub-icon-input').value;
+            const remind1Day = document.getElementById('sub-remind-input').checked;
+
+            if (!name || !price || !nextDate) return;
+
+            if (editId) {
+                const idx = appState.subscriptions.findIndex(s => s.id === editId);
+                if (idx !== -1) {
+                    appState.subscriptions[idx] = { ...appState.subscriptions[idx], name, price, cycle, nextDate, iconType, remind1Day };
+                }
+                showToast('Подписка обновлена');
+            } else {
+                appState.subscriptions.push({
+                    id: 'sub_' + Date.now(),
+                    name,
+                    price,
+                    cycle,
+                    nextDate,
+                    iconType,
+                    active: true,
+                    remind1Day
+                });
+                showToast('Подписка добавлена');
+            }
+
+            saveState();
+            hideModalForce();
+            updateNavBadges();
+            renderActiveTab();
+        }
+
+        function getNotificationPermissionInfo() {
+            if (!('Notification' in window)) {
+                return {
+                    status: 'unsupported',
+                    badgeText: 'Не поддерживается браузером',
+                    badgeClass: 'bg-slate-500/15 text-slate-600 dark:text-slate-300',
+                    hint: 'Используйте Safari (iOS 16.4+ с добавлением на экран «Домой») или Chrome / Safari на смартфоне.'
+                };
+            }
+            if (Notification.permission === 'granted') {
+                return {
+                    status: 'granted',
+                    badgeText: 'Разрешены на смартфоне',
+                    badgeClass: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400',
+                    hint: 'Уведомления отправляются в системный центр уведомлений смартфона (и дублируются баннером в MedKi).'
+                };
+            }
+            if (Notification.permission === 'denied') {
+                return {
+                    status: 'denied',
+                    badgeText: 'Заблокированы в системе',
+                    badgeClass: 'bg-rose-500/15 text-ios-red',
+                    hint: 'Разрешите уведомления в настройках смартфона: iPhone → Настройки → Уведомления → MedKi (или Safari), затем перезапустите приложение.'
+                };
+            }
+            return {
+                status: 'default',
+                badgeText: 'Не запрошены',
+                badgeClass: 'bg-amber-500/15 text-amber-600 dark:text-amber-400',
+                hint: 'Нажмите «Включить пуши», чтобы разрешить уведомления на экране блокировки и в шторке смартфона.'
+            };
+        }
+
+        async function sendPhoneSystemNotification(title, body, tag = 'medki-sub-reminder') {
+            let sentToPhone = false;
+            if ('Notification' in window && Notification.permission === 'granted') {
+                try {
+                    if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+                        const reg = await Promise.race([
+                            navigator.serviceWorker.ready,
+                            new Promise((_, reject) => setTimeout(() => reject(new Error('sw-timeout')), 900))
+                        ]);
+                        if (reg && typeof reg.showNotification === 'function') {
+                            await reg.showNotification(title, {
+                                body,
+                                tag,
+                                renotify: true,
+                                vibrate: [120, 60, 120]
+                            });
+                            sentToPhone = true;
+                        }
+                    }
+                } catch (_) {
+                    // Переходим к прямому вызову Notification
+                }
+
+                if (!sentToPhone) {
+                    try {
+                        new Notification(title, { body, tag });
+                        sentToPhone = true;
+                    } catch (_) {
+                        sentToPhone = false;
+                    }
+                }
+            }
+            return sentToPhone;
+        }
+
+        async function checkSubscriptionNotifications(forceTest = false) {
+            const subs = appState.subscriptions || [];
+            const todayKey = new Date().toISOString().split('T')[0];
+
+            if (forceTest) {
+                const sample = subs.find(s => s.active) || { name: 'Яндекс Плюс', price: 399, nextDate: getRelativeDateISO(1) };
+                const title = `MedKi · Через 1 день списание «${sample.name}»`;
+                const body = `Сумма ${formatRub(sample.price)} (${formatShortDate(sample.nextDate)}). Проверьте подписку и баланс карты.`;
+                triggerPushAndBanner(title, body);
+                const delivered = await sendPhoneSystemNotification(title, body, 'medki-test-push');
+                if (delivered) {
+                    showToast('Тестовое уведомление отправлено на смартфон!');
+                } else {
+                    showToast('Показан баннер в MedKi — разрешите системные пуши для уведомлений на экране телефона', 'info');
+                }
+                return;
+            }
+
+            let triggeredCount = 0;
+            for (const sub of subs) {
+                if (!sub.active || !sub.remind1Day) continue;
+                const days = getDaysUntil(sub.nextDate);
+                const notifyTag = `${sub.id}_${sub.nextDate}_${todayKey}`;
+
+                if ((days === 1 || days === 0) && !appState.notifiedSubKeys[notifyTag]) {
+                    appState.notifiedSubKeys[notifyTag] = true;
+                    triggeredCount += 1;
+                    const whenText = days === 1 ? 'Завтра (через 1 день)' : 'Сегодня';
+                    const title = `MedKi · ${whenText} продление «${sub.name}»`;
+                    const body = `Списание ${formatRub(sub.price)} (${formatShortDate(sub.nextDate)}). Проверьте подписку перед продлением.`;
+                    triggerPushAndBanner(title, body);
+                    await sendPhoneSystemNotification(title, body, `medki-sub-${sub.id}`);
+                }
+            }
+
+            if (triggeredCount > 0) {
+                saveState();
+            }
+        }
+
+        async function runTomorrowSubscriptionScan() {
+            const subs = (appState.subscriptions || []).filter(s => s.active && s.remind1Day);
+            const dueSoon = subs.filter(s => {
+                const d = getDaysUntil(s.nextDate);
+                return d === 1 || d === 0;
+            });
+
+            if (dueSoon.length === 0) {
+                const nextOne = [...subs].sort((a, b) => new Date(a.nextDate) - new Date(b.nextDate))[0];
+                if (nextOne) {
+                    const days = getDaysUntil(nextOne.nextDate);
+                    showToast(`Списаний за 1 день нет. Ближайшее: «${nextOne.name}» (${formatDaysLabel(days)})`, 'info');
+                } else {
+                    showToast('Нет активных подписок с напоминанием за 1 день', 'info');
+                }
+                return;
+            }
+
+            for (const sub of dueSoon) {
+                const days = getDaysUntil(sub.nextDate);
+                const title = `MedKi · ${days === 1 ? 'Через 1 день' : 'Сегодня'} списание «${sub.name}»`;
+                const body = `Платёж ${formatRub(sub.price)} (${formatShortDate(sub.nextDate)}).`;
+                triggerPushAndBanner(title, body);
+                await sendPhoneSystemNotification(title, body, `medki-scan-${sub.id}`);
+            }
+            showToast(`Проверено подписок к списанию: ${dueSoon.length}`);
+        }
+
+        function triggerPushAndBanner(title, body) {
+            // Внутриприложенческий iOS-баннер
+            const banner = document.getElementById('subscription-alert-banner');
+            const bTitle = document.getElementById('sub-banner-title');
+            const bText = document.getElementById('sub-banner-text');
+            if (banner && bTitle && bText) {
+                bTitle.textContent = title;
+                bText.textContent = body;
+                banner.classList.remove('hidden');
+                lucide.createIcons();
+            }
+        }
+
+        function dismissSubBanner() {
+            const banner = document.getElementById('subscription-alert-banner');
+            if (banner) banner.classList.add('hidden');
+        }
+
+        async function requestNotificationPermission() {
+            if (!('Notification' in window)) {
+                showToast('Установите MedKi на экран «Домой» в Safari (iOS 16.4+) или используйте браузер с поддержкой уведомлений', 'info');
+                renderActiveTab();
+                return;
+            }
+            try {
+                const perm = await Notification.requestPermission();
+                if (perm === 'granted') {
+                    showToast('Уведомления на смартфон разрешены!');
+                    await sendPhoneSystemNotification(
+                        'MedKi · Уведомления подключены',
+                        'Мы пришлём уведомление за 1 день до продления каждой активной подписки.',
+                        'medki-welcome-push'
+                    );
+                } else if (perm === 'denied') {
+                    showToast('Уведомления заблокированы — откройте настройки смартфона для MedKi', 'danger');
+                } else {
+                    showToast('Запрос уведомлений отложен', 'info');
+                }
+            } catch (_) {
+                showToast('Не удалось запросить разрешение в текущем окне', 'danger');
+            }
+            renderActiveTab();
+        }
+
+        function renderSubscriptions() {
+            const subs = [...(appState.subscriptions || [])].sort((a, b) => new Date(a.nextDate) - new Date(b.nextDate));
+            const activeSubs = subs.filter(s => s.active);
+
+            const monthlyBurn = activeSubs.reduce((sum, s) => {
+                const price = Number(s.price) || 0;
+                return sum + (s.cycle === 'yearly' ? price / 12 : price);
+            }, 0);
+            const yearlyBurn = monthlyBurn * 12;
+
+            const permInfo = getNotificationPermissionInfo();
+            const reminderQueue = activeSubs.filter(s => s.remind1Day);
+
+            return `
+                <!-- Сводная карточка расходов на подписки -->
+                <section class="bg-gradient-to-br from-purple-600 via-indigo-600 to-blue-600 text-white rounded-[26px] p-5 shadow-ios-lg relative overflow-hidden">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-medium text-purple-100">Расходы на подписки в месяц</span>
+                        <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/15">
+                            ${activeSubs.length} активных
+                        </span>
+                    </div>
+                    <div class="text-[30px] font-extrabold tracking-tight mb-4">
+                        ${formatRub(monthlyBurn)} <span class="text-sm font-medium text-purple-200">/ мес</span>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-md rounded-2xl p-3 flex items-center justify-between text-xs">
+                        <span class="text-purple-100">За год набегает:</span>
+                        <span class="text-sm font-extrabold">${formatRub(yearlyBurn)}</span>
+                    </div>
+                </section>
+
+                <!-- Панель системных уведомлений смартфона за 1 день до продления -->
+                <section class="bg-white dark:bg-ios-darkCard rounded-[22px] p-4 shadow-ios border border-black/5 dark:border-white/5 space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center shrink-0">
+                                <i data-lucide="smartphone-notification" class="w-5 h-5"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h3 class="text-sm font-bold truncate">Уведомления на смартфон (за 1 день)</h3>
+                                <span class="inline-block mt-0.5 text-[10px] font-extrabold px-2 py-0.5 rounded-full ${permInfo.badgeClass}">
+                                    ${permInfo.badgeText}
+                                </span>
+                            </div>
+                        </div>
+                        <button onclick="runTomorrowSubscriptionScan()" class="ios-press px-2.5 py-1.5 rounded-xl bg-ios-bg dark:bg-ios-darkCardElevated text-[11px] font-bold text-ios-blue shrink-0">
+                            Проверить
+                        </button>
+                    </div>
+
+                    <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                        ${permInfo.hint}
+                    </p>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="requestNotificationPermission()" class="ios-press py-2.5 px-3 rounded-xl bg-ios-blue text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs">
+                            <i data-lucide="bell-ring" class="w-3.5 h-3.5"></i>
+                            <span>${permInfo.status === 'granted' ? 'Пуши включены' : 'Разрешить пуши'}</span>
+                        </button>
+                        <button onclick="checkSubscriptionNotifications(true)" class="ios-press py-2.5 px-3 rounded-xl bg-ios-bg dark:bg-ios-darkCardElevated text-slate-800 dark:text-white text-xs font-bold flex items-center justify-center gap-1.5 border border-black/5 dark:border-white/10">
+                            <i data-lucide="send" class="w-3.5 h-3.5 text-ios-blue"></i>
+                            <span>Тест на телефон</span>
+                        </button>
+                    </div>
+
+                    <!-- Очередь напоминаний за 1 день до продления -->
+                    <div class="pt-2 border-t border-ios-separator dark:border-ios-darkSeparator">
+                        <div class="flex items-center justify-between text-[11px] font-bold text-ios-gray mb-2">
+                            <span>Очередь оповещений на телефон</span>
+                            <span>${reminderQueue.length} подписок</span>
+                        </div>
+                        ${reminderQueue.length > 0 ? `
+                        <div class="space-y-1.5">
+                            ${reminderQueue.map(item => {
+                                const d = getDaysUntil(item.nextDate);
+                                const isSoon = d <= 1 && d >= 0;
+                                return `
+                                    <div class="flex items-center justify-between text-xs bg-ios-bg dark:bg-ios-darkCardElevated px-3 py-2 rounded-xl">
+                                        <span class="font-semibold truncate pr-2">${item.name}</span>
+                                        <span class="text-[11px] font-bold shrink-0 ${isSoon ? 'text-amber-600 dark:text-amber-400' : 'text-ios-gray'}">
+                                            ${d === 1 ? 'Сигнал сегодня (за 1 дн.)' : d === 0 ? 'Списание сегодня' : `За 1 дн. до ${formatShortDate(item.nextDate)}`}
+                                        </span>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                        ` : `
+                        <p class="text-[11px] text-ios-gray">Включите «Уведомить за 1 день до списания» в карточке подписки.</p>
+                        `}
+                    </div>
+
+                    <p class="text-[10px] text-ios-gray leading-snug">
+                        Совет для iPhone: на iOS 16.4+ откройте MedKi по ссылке в Safari → «Поделиться» → «На экран „Домой“», чтобы системные уведомления работали как в установленном приложении.
+                    </p>
+                </section>
+
+                <!-- Список подписок -->
+                <section class="bg-white dark:bg-ios-darkCard rounded-[24px] p-5 shadow-ios border border-black/5 dark:border-white/5">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h2 class="text-[17px] font-bold">Мои подписки</h2>
+                            <p class="text-xs text-ios-gray">Отсортированы по дате продления</p>
+                        </div>
+                        <button onclick="openSubscriptionModal()" class="ios-press bg-ios-blue text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1 shadow-sm">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                            <span>Добавить</span>
+                        </button>
+                    </div>
+
+                    ${subs.length > 0 ? `
+                    <div class="space-y-3">
+                        ${subs.map(sub => {
+                            const iconCfg = SUBSCRIPTION_ICONS[sub.iconType] || SUBSCRIPTION_ICONS.music;
+                            const days = getDaysUntil(sub.nextDate);
+                            const isUrgent = sub.active && days <= 1 && days >= 0;
+
+                            return `
+                                <div class="rounded-2xl p-3.5 border transition-all ${sub.active ? 'bg-ios-bg dark:bg-ios-darkCardElevated border-transparent' : 'bg-slate-100/50 dark:bg-ios-darkCard border-dashed border-slate-300 dark:border-slate-700 opacity-65'}">
+                                    <div class="flex items-center justify-between gap-3 mb-2.5">
+                                        <div class="flex items-center gap-3 min-w-0">
+                                            <div class="w-10 h-10 rounded-2xl ${iconCfg.bg} ${iconCfg.text} flex items-center justify-center shrink-0">
+                                                <i data-lucide="${iconCfg.icon}" class="w-5 h-5"></i>
+                                            </div>
+                                            <div class="min-w-0">
+                                                <div class="flex items-center gap-1.5">
+                                                    <h3 class="text-sm font-bold truncate">${sub.name}</h3>
+                                                    ${sub.remind1Day && sub.active ? `<i data-lucide="bell" class="w-3 h-3 text-amber-500 shrink-0"></i>` : ''}
+                                                </div>
+                                                <p class="text-xs text-ios-gray">
+                                                    Продление: <strong class="${isUrgent ? 'text-amber-600 dark:text-amber-400' : 'text-slate-700 dark:text-slate-300'}">${formatShortDate(sub.nextDate)}</strong> · ${formatDaysLabel(days)}
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div class="text-right shrink-0">
+                                            <p class="text-sm font-extrabold">${formatRub(sub.price)}</p>
+                                            <p class="text-[10px] text-ios-gray">${sub.cycle === 'yearly' ? 'в год' : 'в мес'}</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex items-center justify-between pt-2 border-t border-black/5 dark:border-white/5 text-xs">
+                                        <button onclick="toggleSubscriptionActive('${sub.id}')" class="ios-press font-semibold flex items-center gap-1.5 ${sub.active ? 'text-ios-green' : 'text-ios-gray'}">
+                                            <i data-lucide="${sub.active ? 'check-circle-2' : 'pause-circle'}" class="w-3.5 h-3.5"></i>
+                                            <span>${sub.active ? 'Активна' : 'На паузе'}</span>
+                                        </button>
+                                        <div class="flex items-center gap-2">
+                                            <button onclick="renewSubscriptionNextCycle('${sub.id}')" class="ios-press px-2.5 py-1 rounded-lg bg-white dark:bg-ios-darkCard font-semibold text-ios-blue shadow-2xs">
+                                                Продлена ✓
+                                            </button>
+                                            <button onclick="openSubscriptionModal('${sub.id}')" aria-label="Редактировать подписку" class="ios-press p-1.5 text-ios-gray hover:text-ios-blue">
+                                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                            </button>
+                                            <button onclick="deleteSubscription('${sub.id}')" aria-label="Удалить подписку" class="ios-press p-1.5 text-ios-gray hover:text-ios-red">
+                                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                    ` : `
+                    <div class="text-center py-8 text-ios-gray">
+                        <p class="text-sm font-semibold">Подписок пока нет</p>
+                        <p class="text-xs mt-1">Добавьте сервисы, чтобы MedKi предупреждал за день до списания</p>
+                    </div>
+                    `}
+                </section>
+            `;
+        }
+
+        function toggleSubscriptionActive(subId) {
+            const sub = appState.subscriptions.find(s => s.id === subId);
+            if (!sub) return;
+            sub.active = !sub.active;
+            saveState();
+            updateNavBadges();
+            renderActiveTab();
+            showToast(sub.active ? `Подписка «${sub.name}» возобновлена` : `Подписка «${sub.name}» на паузе`, 'info');
+        }
+
+        function renewSubscriptionNextCycle(subId) {
+            const sub = appState.subscriptions.find(s => s.id === subId);
+            if (!sub) return;
+            const [y, m, d] = sub.nextDate.split('-').map(Number);
+            const next = new Date(y, m - 1, d);
+            if (sub.cycle === 'yearly') next.setFullYear(next.getFullYear() + 1);
+            else next.setMonth(next.getMonth() + 1);
+            sub.nextDate = next.toISOString().split('T')[0];
+
+            appState.transactions.unshift({
+                id: 'tx_sub_' + Date.now(),
+                type: 'expense',
+                amount: Number(sub.price),
+                category: 'subscriptions',
+                comment: `Подписка: ${sub.name}`,
+                date: new Date().toISOString().split('T')[0]
+            });
+
+            saveState();
+            updateNavBadges();
+            renderActiveTab();
+            showToast(`Продлено до ${formatShortDate(sub.nextDate)} и записано в расходы`);
+        }
+
+        function deleteSubscription(subId) {
+            appState.subscriptions = appState.subscriptions.filter(s => s.id !== subId);
+            saveState();
+            updateNavBadges();
+            renderActiveTab();
+            showToast('Подписка удалена', 'danger');
+        }
+
+        // =========================================================================
+        // 8. РЕНДЕР ВКЛАДКИ «ЦЕЛИ И БЮДЖЕТ (50 / 30 / 20)» И «СПИСОК ПОКУПОК»
+        // =========================================================================
+
+        function renderBudgets() {
+            const { monthIncome, monthExpense, expenseByCategory } = getFinancialMetrics();
+            const baseIncome = monthIncome > 0 ? monthIncome : 100000;
+
+            let needsSpent = 0;
+            let wantsSpent = 0;
+            Object.entries(expenseByCategory).forEach(([catKey, amt]) => {
+                const bucket = EXPENSE_CATEGORIES[catKey]?.bucket || 'wants';
+                if (bucket === 'needs') needsSpent += amt;
+                else wantsSpent += amt;
+            });
+
+            const savingsSpent = (appState.goals || []).reduce((sum, g) => sum + (Number(g.current) || 0), 0);
+
+            const targetNeeds = Math.round(baseIncome * 0.5);
+            const targetWants = Math.round(baseIncome * 0.3);
+            const targetSavings = Math.round(baseIncome * 0.2);
+
+            const needsPct = Math.min(100, Math.round((needsSpent / Math.max(1, targetNeeds)) * 100));
+            const wantsPct = Math.min(100, Math.round((wantsSpent / Math.max(1, targetWants)) * 100));
+            const savingsPct = Math.min(100, Math.round((savingsSpent / Math.max(1, targetSavings)) * 100));
+
+            return `
+                <!-- Правило 50 / 30 / 20 -->
+                <section class="bg-white dark:bg-ios-darkCard rounded-[24px] p-5 shadow-ios border border-black/5 dark:border-white/5 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 class="text-[17px] font-bold">Правило 50 / 30 / 20</h2>
+                            <p class="text-xs text-ios-gray">Ориентир от дохода: ${formatRub(baseIncome)}</p>
+                        </div>
+                        <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-ios-blue/10 text-ios-blue">Бюджет</span>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between text-xs font-semibold">
+                            <span>50% · Базовые нужды</span>
+                            <span>${formatRub(needsSpent)} / ${formatRub(targetNeeds)}</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-100 dark:bg-ios-darkCardElevated rounded-full overflow-hidden">
+                            <div style="width: ${needsPct}%" class="h-full rounded-full ${needsSpent > targetNeeds ? 'bg-ios-red' : 'bg-ios-blue'} transition-all duration-500"></div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between text-xs font-semibold">
+                            <span>30% · Желания и досуг</span>
+                            <span>${formatRub(wantsSpent)} / ${formatRub(targetWants)}</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-100 dark:bg-ios-darkCardElevated rounded-full overflow-hidden">
+                            <div style="width: ${wantsPct}%" class="h-full rounded-full ${wantsSpent > targetWants ? 'bg-ios-red' : 'bg-ios-purple'} transition-all duration-500"></div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between text-xs font-semibold">
+                            <span>20% · Накопления и цели</span>
+                            <span>${formatRub(savingsSpent)} / ${formatRub(targetSavings)}</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-100 dark:bg-ios-darkCardElevated rounded-full overflow-hidden">
+                            <div style="width: ${savingsPct}%" class="h-full rounded-full bg-ios-green transition-all duration-500"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Финансовые цели (копилки) -->
+                <section class="bg-white dark:bg-ios-darkCard rounded-[24px] p-5 shadow-ios border border-black/5 dark:border-white/5 space-y-3.5">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 class="text-[17px] font-bold">Финансовые цели</h2>
+                            <p class="text-xs text-ios-gray">Наглядный прогресс накоплений</p>
+                        </div>
+                        <button onclick="openNewGoalModal()" class="ios-press bg-ios-blue text-white px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                            <span>Цель</span>
+                        </button>
+                    </div>
+
+                    <div class="space-y-3">
+                        ${(appState.goals || []).map(goal => {
+                            const pct = Math.min(100, Math.round(((Number(goal.current) || 0) / Math.max(1, Number(goal.target) || 1)) * 100));
+                            return `
+                                <div class="bg-ios-bg dark:bg-ios-darkCardElevated rounded-2xl p-3.5 space-y-2.5">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <div class="flex items-center gap-2.5 min-w-0">
+                                            <div class="w-9 h-9 rounded-xl flex items-center justify-center text-white shrink-0" style="background:${goal.color || '#007AFF'}">
+                                                <i data-lucide="${goal.icon || 'target'}" class="w-4 h-4"></i>
+                                            </div>
+                                            <div class="min-w-0">
+                                                <h3 class="text-sm font-bold truncate">${goal.title}</h3>
+                                                <p class="text-[11px] text-ios-gray">${formatRub(goal.current)} из ${formatRub(goal.target)} (${pct}%)</p>
+                                            </div>
+                                        </div>
+                                        <button onclick="openTopUpGoalModal('${goal.id}')" class="ios-press px-3 py-1.5 rounded-xl bg-white dark:bg-ios-darkCard text-xs font-bold text-ios-green shadow-2xs shrink-0">
+                                            + Внести
+                                        </button>
+                                    </div>
+                                    <div class="w-full h-2 bg-black/10 dark:bg-white/10 rounded-full overflow-hidden">
+                                        <div style="width: ${pct}%; background:${goal.color || '#34C759'}" class="h-full rounded-full transition-all duration-500"></div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </section>
+
+                <!-- Месячные лимиты по категориям -->
+                <section class="bg-white dark:bg-ios-darkCard rounded-[24px] p-5 shadow-ios border border-black/5 dark:border-white/5 space-y-3">
+                    <h2 class="text-[17px] font-bold">Лимиты по категориям</h2>
+                    <div class="divide-y divide-ios-separator dark:divide-ios-darkSeparator">
+                        ${Object.values(EXPENSE_CATEGORIES).map(cat => {
+                            const spent = expenseByCategory[cat.id] || 0;
+                            const limit = appState.budgets?.[cat.id] || 10000;
+                            const pct = Math.min(100, Math.round((spent / Math.max(1, limit)) * 100));
+                            const over = spent > limit;
+                            return `
+                                <div class="py-3 first:pt-1 last:pb-1 space-y-1.5">
+                                    <div class="flex items-center justify-between text-xs">
+                                        <div class="flex items-center gap-2 font-semibold">
+                                            <span class="w-2.5 h-2.5 rounded-full" style="background:${cat.color}"></span>
+                                            <span>${cat.name}</span>
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            <span class="font-bold ${over ? 'text-ios-red' : ''}">${formatRub(spent)} / ${formatRub(limit)}</span>
+                                            <button onclick="openEditBudgetModal('${cat.id}')" aria-label="Изменить лимит" class="ios-press text-ios-blue font-bold">
+                                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="w-full h-1.5 bg-slate-100 dark:bg-ios-darkCardElevated rounded-full overflow-hidden">
+                                        <div style="width: ${pct}%; background:${over ? '#FF3B30' : cat.color}" class="h-full rounded-full"></div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </section>
+            `;
+        }
+
+        function topUpGoal(goalId, amount) {
+            const goal = appState.goals.find(g => g.id === goalId);
+            if (!goal) return;
+            goal.current = (Number(goal.current) || 0) + Number(amount);
+            appState.transactions.unshift({
+                id: 'tx_goal_' + Date.now(),
+                type: 'expense',
+                amount: Math.round(amount),
+                category: 'other',
+                comment: `Накопление в цель: ${goal.title}`,
+                date: new Date().toISOString().split('T')[0]
+            });
+            saveState();
+            renderActiveTab();
+            showToast(`В цель «${goal.title}» внесено +${formatRub(amount)}`);
+        }
+
+        function renderShopping() {
+            const session = appState.shoppingSession || {
+                connected: false,
+                roomCode: '',
+                pinHash: '',
+                userName: 'Я',
+                members: [],
+                items: []
+            };
+
+            if (!session.connected) {
+                return `
+                    <section class="bg-gradient-to-br from-emerald-600 to-teal-600 text-white rounded-[26px] p-5 shadow-ios-lg">
+                        <div class="flex items-center gap-2 mb-1.5">
+                            <i data-lucide="shield-check" class="w-5 h-5"></i>
+                            <span class="text-xs font-bold uppercase tracking-wider text-emerald-100">Защищённое соединение</span>
+                        </div>
+                        <h2 class="text-xl font-extrabold mb-1.5">Общий список покупок</h2>
+                        <p class="text-xs text-emerald-50 leading-relaxed">
+                            Подключайтесь с близкими по интернету по коду комнаты и защитному PIN-коду (хешируется SHA-256). Отмечайте товары вместе и переносите покупки в расходы.
+                        </p>
+                    </section>
+
+                    <section class="bg-white dark:bg-ios-darkCard rounded-[24px] p-5 shadow-ios border border-black/5 dark:border-white/5 space-y-3.5">
+                        <div>
+                            <label class="text-xs font-semibold text-ios-gray block mb-1">Ваше имя в списке</label>
+                            <input id="shop-username-input" type="text" value="${session.userName || 'Я'}" placeholder="Например, Анна или Алексей"
+                                class="w-full bg-ios-bg dark:bg-ios-darkCardElevated px-4 py-2.5 rounded-xl text-sm font-semibold focus:outline-none">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="text-xs font-semibold text-ios-gray block mb-1">Код комнаты</label>
+                                <input id="shop-code-input" type="text" maxlength="10" placeholder="DOM2026"
+                                    class="w-full bg-ios-bg dark:bg-ios-darkCardElevated px-3.5 py-2.5 rounded-xl text-sm font-extrabold uppercase tracking-wider focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="text-xs font-semibold text-ios-gray block mb-1">PIN-код (4+ знака)</label>
+                                <input id="shop-pin-input" type="password" inputmode="numeric" maxlength="12" placeholder="••••"
+                                    class="w-full bg-ios-bg dark:bg-ios-darkCardElevated px-3.5 py-2.5 rounded-xl text-sm font-extrabold tracking-widest focus:outline-none">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2.5 pt-1">
+                            <button onclick="connectShoppingRoom(true)" class="ios-press py-3 px-3 rounded-2xl bg-ios-blue text-white text-xs font-bold shadow-sm">
+                                Создать комнату
+                            </button>
+                            <button onclick="connectShoppingRoom(false)" class="ios-press py-3 px-3 rounded-2xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-bold">
+                                Войти по коду
+                            </button>
+                        </div>
+                    </section>
+                `;
+            }
+
+            const items = session.items || [];
+            const uncheckedItems = items.filter(i => !i.checked);
+            const checkedItems = items.filter(i => i.checked);
+            const totalCheckedSum = checkedItems.reduce((s, i) => s + (Number(i.price) || 0), 0);
+
+            return `
+                <section class="bg-white dark:bg-ios-darkCard rounded-[22px] p-4 shadow-ios border border-black/5 dark:border-white/5 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-ios-green"></span>
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-ios-blue">Комната ${session.roomCode}</span>
+                        </div>
+                        <p class="text-[11px] text-ios-gray truncate mt-0.5">
+                            Участники: ${(session.members || [session.userName]).join(', ')}
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button onclick="copyRoomInvite()" class="ios-press px-2.5 py-1.5 rounded-xl bg-ios-blue/10 text-ios-blue text-[11px] font-bold">
+                            Код
+                        </button>
+                        <button onclick="leaveShoppingRoom()" class="ios-press px-2.5 py-1.5 rounded-xl bg-rose-500/10 text-ios-red text-[11px] font-bold">
+                            Выйти
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Форма быстрого добавления товара -->
+                <form onsubmit="addShoppingItem(event)" class="bg-white dark:bg-ios-darkCard rounded-[22px] p-3.5 shadow-ios border border-black/5 dark:border-white/5 space-y-2.5">
+                    <div class="flex gap-2">
+                        <input id="shop-item-name" type="text" required placeholder="Что купить? (например, Сыр)"
+                            class="flex-1 bg-ios-bg dark:bg-ios-darkCardElevated px-3.5 py-2.5 rounded-xl text-xs font-semibold focus:outline-none">
+                        <button type="submit" class="ios-press bg-ios-blue text-white px-4 py-2.5 rounded-xl text-xs font-bold shrink-0">
+                            + В список
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input id="shop-item-qty" type="text" placeholder="Кол-во (1 шт / 500 г)"
+                            class="bg-ios-bg dark:bg-ios-darkCardElevated px-3 py-2 rounded-xl text-xs font-medium focus:outline-none">
+                        <input id="shop-item-price" type="number" inputmode="decimal" min="0" placeholder="Цена ~ ₽ (необяз.)"
+                            class="bg-ios-bg dark:bg-ios-darkCardElevated px-3 py-2 rounded-xl text-xs font-medium focus:outline-none">
+                    </div>
+                </form>
+
+                <!-- Активные покупки -->
+                <section class="bg-white dark:bg-ios-darkCard rounded-[24px] p-4 shadow-ios border border-black/5 dark:border-white/5 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-bold">Нужно купить (${uncheckedItems.length})</h3>
+                        ${checkedItems.length > 0 ? `
+                        <button onclick="moveCheckedToExpenses()" class="ios-press text-[11px] font-bold text-ios-green bg-emerald-500/10 px-2.5 py-1 rounded-lg">
+                            В расходы (${formatRub(totalCheckedSum)})
+                        </button>` : ''}
+                    </div>
+
+                    ${items.length === 0 ? `
+                    <div class="text-center py-8 text-ios-gray text-xs">
+                        Список покупок пуст. Добавьте первый товар выше!
+                    </div>
+                    ` : ''}
+
+                    <div class="divide-y divide-ios-separator dark:divide-ios-darkSeparator">
+                        ${[...uncheckedItems, ...checkedItems].map(item => `
+                            <div class="py-2.5 first:pt-1 last:pb-1 flex items-center justify-between gap-2.5">
+                                <div onclick="toggleShoppingItem('${item.id}')" class="ios-press cursor-pointer flex items-center gap-3 min-w-0 flex-1">
+                                    <div class="w-5 h-5 rounded-md flex items-center justify-center shrink-0 ${item.checked ? 'bg-ios-green text-white' : 'border-2 border-slate-300 dark:border-slate-600'}">
+                                        ${item.checked ? '<i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>' : ''}
+                                    </div>
+                                    <div class="min-w-0">
+                                        <p class="text-xs font-bold truncate ${item.checked ? 'line-through text-ios-gray' : ''}">${item.name}</p>
+                                        <p class="text-[10px] text-ios-gray truncate">
+                                            ${item.qty ? item.qty + ' · ' : ''}Добавил(а): ${item.author || 'Участник'}
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    ${item.price ? `<span class="text-xs font-bold text-slate-700 dark:text-slate-300">${formatRub(item.price)}</span>` : ''}
+                                    <button onclick="deleteShoppingItem('${item.id}')" aria-label="Удалить товар" class="ios-press p-1.5 text-ios-gray hover:text-ios-red">
+                                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </section>
+            `;
+        }
+
+        async function connectShoppingRoom(isCreating) {
+            const userName = (document.getElementById('shop-username-input')?.value || '').trim() || 'Участник';
+            const roomCode = (document.getElementById('shop-code-input')?.value || '').trim().toUpperCase();
+            const pin = (document.getElementById('shop-pin-input')?.value || '').trim();
+
+            if (roomCode.length < 4) {
+                showToast('Введите код комнаты от 4 символов', 'danger');
+                return;
+            }
+            if (pin.length < 4) {
+                showToast('Введите защитный PIN-код (минимум 4 цифры)', 'danger');
+                return;
+            }
+
+            try {
+                const pinHash = await window.MedKiCloud.hashPin(roomCode, pin);
+                const result = await window.MedKiCloud.createOrJoinRoom(roomCode, pin, userName, isCreating);
+
+                appState.shoppingSession = {
+                    connected: true,
+                    roomCode,
+                    pinHash,
+                    userName,
+                    members: result.members,
+                    items: result.items
+                };
+                saveState();
+                startShoppingRealtimeSync();
+                switchTab('shopping');
+                showToast(isCreating ? `Защищённая комната ${roomCode} создана!` : `Вы подключились к списку ${roomCode}`);
+            } catch (err) {
+                showToast(err.message || 'Ошибка подключения к списку', 'danger');
+            }
+        }
+
+        function startShoppingRealtimeSync() {
+            const s = appState.shoppingSession;
+            if (!s || !s.connected || !window.MedKiCloud) return;
+
+            window.MedKiCloud.subscribeRoom(s.roomCode, s.pinHash, (remoteItems, remoteMembers) => {
+                appState.shoppingSession.items = remoteItems;
+                appState.shoppingSession.members = remoteMembers;
+                saveState();
+                if (activeTab === 'shopping') renderActiveTab();
+            });
+        }
+
+        window.onCloudAuthReady = function () {
+            if (appState.shoppingSession?.connected) {
+                startShoppingRealtimeSync();
+            }
+        };
+
+        async function addShoppingItem(e) {
+            e.preventDefault();
+            const name = document.getElementById('shop-item-name').value.trim();
+            const qty = document.getElementById('shop-item-qty').value.trim();
+            const price = Number(document.getElementById('shop-item-price').value) || 0;
+            if (!name) return;
+
+            const newItem = {
+                id: 'sp_' + Date.now(),
+                name,
+                qty,
+                price,
+                checked: false,
+                author: appState.shoppingSession.userName || 'Я'
+            };
+
+            appState.shoppingSession.items.unshift(newItem);
+            saveState();
+            renderActiveTab();
+
+            await window.MedKiCloud?.syncItems(
+                appState.shoppingSession.roomCode,
+                appState.shoppingSession.pinHash,
+                appState.shoppingSession.items
+            );
+        }
+
+        async function toggleShoppingItem(itemId) {
+            const item = appState.shoppingSession.items.find(i => i.id === itemId);
+            if (!item) return;
+            item.checked = !item.checked;
+            saveState();
+            renderActiveTab();
+
+            await window.MedKiCloud?.syncItems(
+                appState.shoppingSession.roomCode,
+                appState.shoppingSession.pinHash,
+                appState.shoppingSession.items
+            );
+        }
+
+        async function deleteShoppingItem(itemId) {
+            appState.shoppingSession.items = appState.shoppingSession.items.filter(i => i.id !== itemId);
+            saveState();
+            renderActiveTab();
+
+            await window.MedKiCloud?.syncItems(
+                appState.shoppingSession.roomCode,
+                appState.shoppingSession.pinHash,
+                appState.shoppingSession.items
+            );
+        }
+
+        async function moveCheckedToExpenses() {
+            const checked = appState.shoppingSession.items.filter(i => i.checked);
+            if (checked.length === 0) return;
+
+            const total = checked.reduce((s, i) => s + (Number(i.price) || 0), 0);
+            if (total > 0) {
+                appState.transactions.unshift({
+                    id: 'tx_shop_' + Date.now(),
+                    type: 'expense',
+                    amount: Math.round(total),
+                    category: 'food',
+                    comment: `Покупки по списку (${checked.length} поз.)`,
+                    date: new Date().toISOString().split('T')[0]
+                });
+            }
+
+            appState.shoppingSession.items = appState.shoppingSession.items.filter(i => !i.checked);
+            saveState();
+            renderActiveTab();
+
+            await window.MedKiCloud?.syncItems(
+                appState.shoppingSession.roomCode,
+                appState.shoppingSession.pinHash,
+                appState.shoppingSession.items
+            );
+
+            showToast(total > 0 ? `Купленное (${formatRub(total)}) записано в расходы!` : 'Отмеченные покупки очищены');
+        }
+
+        function copyRoomInvite() {
+            const code = appState.shoppingSession.roomCode;
+            const text = `Подключайся к нашему общему списку покупок в MedKi! Код комнаты: ${code} (спроси PIN-код у меня).`;
+            const temp = document.createElement('textarea');
+            temp.value = text;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            temp.remove();
+            showToast(`Код ${code} скопирован для отправки!`);
+        }
+
+        function leaveShoppingRoom() {
+            appState.shoppingSession.connected = false;
+            saveState();
+            updateNavBadges();
+            switchTab('shopping');
+            showToast('Вы отключились от общего списка', 'info');
+        }
+
+        // =========================================================================
+        // 9. РЕНДЕР ВКЛАДКИ 4: «АКАДЕМИЯ» (12 УРОКОВ + КВИЗЫ + КАЛЬКУЛЯТОРЫ)
+        // =========================================================================
+
+        function renderAcademy() {
+            const completedCount = appState.completedLessons.length;
+            const totalCount = ACADEMY_LESSONS.length;
+            const progressPct = Math.round((completedCount / totalCount) * 100);
+            const tip = DAILY_TIPS[currentTipIndex];
+
+            const { monthlyDeposit, annualRate, years } = appState.calcState;
+            const futureValue = calculateCompoundInterest(monthlyDeposit, annualRate, years);
+            const totalInvested = monthlyDeposit * 12 * years;
+            const profit = futureValue - totalInvested;
+
+            const { expenseByCategory } = getFinancialMetrics();
+            let monthlyNeeds = 0;
+            Object.entries(expenseByCategory).forEach(([k, v]) => {
+                if (EXPENSE_CATEGORIES[k]?.bucket === 'needs') monthlyNeeds += v;
+            });
+            if (monthlyNeeds === 0) monthlyNeeds = 45000;
+
+            return `
+                <!-- Карточка «Совет дня по финансовой грамотности» -->
+                <section class="bg-white dark:bg-ios-darkCard rounded-[24px] p-4 shadow-ios border border-black/5 dark:border-white/5">
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <div class="w-7 h-7 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center shrink-0">
+                                <i data-lucide="book-open" class="w-4 h-4"></i>
+                            </div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 truncate">Совет дня · ${tip.tag}</span>
+                        </div>
+                        <button onclick="nextTip()" aria-label="Следующий совет" class="ios-press text-xs font-bold text-ios-blue bg-ios-blue/10 px-2.5 py-1 rounded-xl flex items-center gap-1 shrink-0">
+                            <span>Следующий</span>
+                            <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                    <p class="text-[11px] font-semibold text-ios-gray mb-1 truncate">${tip.book}</p>
+                    <h3 class="text-[15px] font-bold mb-1">${tip.title}</h3>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${tip.text}</p>
+                </section>
+
+                <!-- Прогресс обучения -->
+                <section class="bg-gradient-to-r from-ios-blue to-ios-indigo text-white rounded-[24px] p-5 shadow-ios-lg">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-blue-100">Академия MedKi</span>
+                        <span class="text-xs font-extrabold bg-white/20 px-2.5 py-0.5 rounded-full">${completedCount} / ${totalCount}</span>
+                    </div>
+                    <h2 class="text-lg font-extrabold mb-3">Финансовый интеллект: ${progressPct}%</h2>
+                    <div class="w-full h-2.5 bg-black/20 rounded-full overflow-hidden">
+                        <div style="width: ${progressPct}%" class="bg-white h-full rounded-full transition-all duration-500"></div>
+                    </div>
+                </section>
+
+                <!-- Мини-уроки (карточки с тестами) -->
+                <section class="space-y-3">
+                    <div class="flex items-center justify-between px-1">
+                        <h2 class="text-[17px] font-bold">Интерактивные уроки</h2>
+                        <span class="text-xs text-ios-gray">С чек-листом и тестом</span>
+                    </div>
+
+                    ${ACADEMY_LESSONS.map(lesson => {
+                        const isDone = appState.completedLessons.includes(lesson.id);
+                        return `
+                            <div onclick="openLessonModal('${lesson.id}')" class="ios-press cursor-pointer bg-white dark:bg-ios-darkCard rounded-[22px] p-4 shadow-ios border border-black/5 dark:border-white/5 flex items-center justify-between gap-3">
+                                <div class="flex items-center gap-3.5 min-w-0">
+                                    <div class="w-11 h-11 rounded-2xl ${lesson.color} flex items-center justify-center shrink-0">
+                                        <i data-lucide="${lesson.icon}" class="w-5 h-5"></i>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <div class="flex items-center gap-2 mb-0.5">
+                                            <span class="text-[10px] font-bold uppercase tracking-wider text-ios-gray">${lesson.level} · ${lesson.duration}</span>
+                                        </div>
+                                        <h3 class="text-sm font-bold leading-snug truncate">${lesson.title}</h3>
+                                    </div>
+                                </div>
+                                <div class="shrink-0">
+                                    ${isDone
+                                        ? `<div class="w-7 h-7 rounded-full bg-ios-green/15 text-ios-green flex items-center justify-center"><i data-lucide="check" class="w-4 h-4 stroke-[2.5]"></i></div>`
+                                        : `<div class="w-7 h-7 rounded-full bg-slate-100 dark:bg-ios-darkCardElevated text-ios-gray flex items-center justify-center"><i data-lucide="chevron-right" class="w-4 h-4"></i></div>`
+                                    }
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </section>
+
+                <!-- Калькулятор сложного процента -->
+                <section class="bg-white dark:bg-ios-darkCard rounded-[24px] p-5 shadow-ios border border-black/5 dark:border-white/5">
+                    <div class="flex items-center gap-2 mb-1">
+                        <div class="w-7 h-7 rounded-xl bg-purple-500/15 text-purple-500 flex items-center justify-center">
+                            <i data-lucide="calculator" class="w-4 h-4"></i>
+                        </div>
+                        <h2 class="text-[17px] font-bold">Калькулятор сложного процента</h2>
+                    </div>
+                    <p class="text-xs text-ios-gray mb-4">Узнайте, во что превратятся регулярные пополнения</p>
+
+                    <div class="space-y-4 mb-5">
+                        <div>
+                            <div class="flex justify-between text-xs font-semibold mb-1.5">
+                                <span class="text-ios-gray">Ежемесячное пополнение</span>
+                                <span id="calc-deposit-label" class="text-ios-blue font-bold">${formatRub(monthlyDeposit)}</span>
+                            </div>
+                            <input type="range" min="1000" max="100000" step="1000" value="${monthlyDeposit}"
+                                oninput="updateCalculator('monthlyDeposit', this.value)"
+                                class="w-full bg-slate-200 dark:bg-slate-700 accent-ios-blue">
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-xs font-semibold mb-1.5">
+                                <span class="text-ios-gray">Ставка доходности (годовых)</span>
+                                <span id="calc-rate-label" class="text-ios-blue font-bold">${annualRate}%</span>
+                            </div>
+                            <input type="range" min="4" max="25" step="1" value="${annualRate}"
+                                oninput="updateCalculator('annualRate', this.value)"
+                                class="w-full bg-slate-200 dark:bg-slate-700 accent-ios-blue">
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-xs font-semibold mb-1.5">
+                                <span class="text-ios-gray">Срок накопления</span>
+                                <span id="calc-years-label" class="text-ios-blue font-bold">${years} лет</span>
+                            </div>
+                            <input type="range" min="1" max="20" step="1" value="${years}"
+                                oninput="updateCalculator('years', this.value)"
+                                class="w-full bg-slate-200 dark:bg-slate-700 accent-ios-blue">
+                        </div>
+                    </div>
+
+                    <div class="bg-ios-bg dark:bg-ios-darkCardElevated rounded-2xl p-4">
+                        <span class="text-xs text-ios-gray block">Итоговый капитал через ${years} лет</span>
+                        <span id="calc-total-val" class="text-2xl font-extrabold text-ios-green block mt-0.5 mb-2">${formatRub(futureValue)}</span>
+                        <div class="flex justify-between text-xs pt-2 border-t border-black/5 dark:border-white/10">
+                            <span class="text-ios-gray">Внесено своих: <strong id="calc-own-val" class="text-slate-800 dark:text-slate-200">${formatRub(totalInvested)}</strong></span>
+                            <span class="text-ios-gray">Доход: <strong id="calc-profit-val" class="text-ios-blue">+${formatRub(profit)}</strong></span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Калькулятор финансовой подушки -->
+                <section class="bg-white dark:bg-ios-darkCard rounded-[24px] p-5 shadow-ios border border-black/5 dark:border-white/5">
+                    <div class="flex items-center gap-2 mb-1">
+                        <div class="w-7 h-7 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
+                            <i data-lucide="shield-check" class="w-4 h-4"></i>
+                        </div>
+                        <h2 class="text-[17px] font-bold">Расчёт подушки безопасности</h2>
+                    </div>
+                    <p class="text-xs text-ios-gray mb-3">На основе ваших базовых трат (~${formatRub(monthlyNeeds)}/мес)</p>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-ios-bg dark:bg-ios-darkCardElevated rounded-2xl p-3">
+                            <span class="text-[11px] font-semibold text-ios-gray block">Минимум (3 мес.)</span>
+                            <span class="text-base font-extrabold block mt-0.5">${formatRub(monthlyNeeds * 3)}</span>
+                        </div>
+                        <div class="bg-emerald-500/10 rounded-2xl p-3">
+                            <span class="text-[11px] font-semibold text-ios-green block">Оптимум (6 мес.)</span>
+                            <span class="text-base font-extrabold text-ios-green block mt-0.5">${formatRub(monthlyNeeds * 6)}</span>
+                        </div>
+                    </div>
+                </section>
+            `;
+        }
+
+        function calculateCompoundInterest(monthly, annualRate, years) {
+            const r = (annualRate / 100) / 12;
+            const n = years * 12;
+            if (r === 0) return monthly * n;
+            return monthly * ((Math.pow(1 + r, n) - 1) / r) * (1 + r);
+        }
+
+        function updateCalculator(field, val) {
+            appState.calcState[field] = Number(val);
+            saveState();
+
+            const { monthlyDeposit, annualRate, years } = appState.calcState;
+            const futureValue = calculateCompoundInterest(monthlyDeposit, annualRate, years);
+            const totalInvested = monthlyDeposit * 12 * years;
+            const profit = futureValue - totalInvested;
+
+            document.getElementById('calc-deposit-label').textContent = formatRub(monthlyDeposit);
+            document.getElementById('calc-rate-label').textContent = `${annualRate}%`;
+            document.getElementById('calc-years-label').textContent = `${years} лет`;
+            document.getElementById('calc-total-val').textContent = formatRub(futureValue);
+            document.getElementById('calc-own-val').textContent = formatRub(totalInvested);
+            document.getElementById('calc-profit-val').textContent = `+${formatRub(profit)}`;
+        }
+
+        // =========================================================================
+        // 10. МОДАЛЬНОЕ ОКНО НАСТРОЕК, УСТАНОВКИ PWA И СБРОСА ДАННЫХ
+        // =========================================================================
+
+        function openSettingsModal() {
+            const permInfo = getNotificationPermissionInfo();
+            showModal(`
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-xl font-extrabold">Настройки MedKi</h2>
+                    <button onclick="hideModalForce()" class="ios-press w-8 h-8 rounded-full bg-slate-200 dark:bg-ios-darkCardElevated flex items-center justify-center text-ios-gray">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="bg-white dark:bg-ios-darkCardElevated rounded-2xl p-4 border border-black/5 dark:border-white/5 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 text-ios-blue font-bold text-xs">
+                                <i data-lucide="bell-ring" class="w-4 h-4"></i>
+                                <span>Уведомления смартфона</span>
+                            </div>
+                            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${permInfo.badgeClass}">${permInfo.badgeText}</span>
+                        </div>
+                        <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                            ${permInfo.hint}
+                        </p>
+                        <div class="grid grid-cols-2 gap-2 pt-1">
+                            <button onclick="requestNotificationPermission()" class="ios-press py-2 px-3 rounded-xl bg-ios-blue text-white text-xs font-bold">
+                                Запросить доступ
+                            </button>
+                            <button onclick="checkSubscriptionNotifications(true)" class="ios-press py-2 px-3 rounded-xl bg-ios-bg dark:bg-ios-darkCard text-slate-800 dark:text-white text-xs font-bold">
+                                Тест пуша
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-ios-darkCardElevated rounded-2xl p-4 border border-black/5 dark:border-white/5 space-y-2">
+                        <button onclick="restoreDemoData()" class="ios-press w-full py-3 px-4 rounded-2xl bg-white dark:bg-ios-darkCardElevated text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center justify-between border border-black/5 dark:border-white/5">
+                            <span>Восстановить демонстрационные данные</span>
+                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            `);
+        }
+
+        // =========================================================================
+        // 11. МОДАЛЬНЫЕ ОКНА (iOS BOTTOM SHEETS)
+        // =========================================================================
+
+        function showModal(htmlContent) {
+            const backdrop = document.getElementById('modal-backdrop');
+            const sheet = document.getElementById('modal-sheet');
+            sheet.innerHTML = `
+                <div class="w-10 h-1.5 bg-slate-300 dark:bg-slate-600 rounded-full mx-auto mt-3 mb-2"></div>
+                <div class="px-5 pb-6">${htmlContent}</div>
+            `;
+            backdrop.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeAllModals(e) {
+            if (e && e.target !== document.getElementById('modal-backdrop')) return;
+            document.getElementById('modal-backdrop').classList.add('hidden');
+        }
+
+        function hideModalForce() {
+            document.getElementById('modal-backdrop').classList.add('hidden');
+        }
+
+        // 11.1 Модальное окно добавления операции
+        let modalTxType = 'expense';
+        let modalTxCategory = 'food';
+
+        function openTransactionModal() {
+            modalTxType = 'expense';
+            modalTxCategory = 'food';
+            renderTransactionModalContent();
+        }
+
+        function setModalTxType(type) {
+            modalTxType = type;
+            modalTxCategory = type === 'expense' ? 'food' : 'salary';
+            renderTransactionModalContent();
+        }
+
+        function selectModalTxCategory(catId) {
+            modalTxCategory = catId;
+            renderTransactionModalContent();
+        }
+
+        function renderTransactionModalContent() {
+            const todayStr = new Date().toISOString().split('T')[0];
+            const categories = modalTxType === 'expense' ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
+
+            const currentAmount = document.getElementById('tx-amount-input')?.value || '';
+            const currentComment = document.getElementById('tx-comment-input')?.value || '';
+            const currentDate = document.getElementById('tx-date-input')?.value || todayStr;
+
+            showModal(`
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-xl font-extrabold">Новая операция</h2>
+                    <button onclick="hideModalForce()" class="ios-press w-8 h-8 rounded-full bg-slate-200 dark:bg-ios-darkCardElevated flex items-center justify-center text-ios-gray">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <div class="bg-slate-200/80 dark:bg-ios-darkCardElevated p-1 rounded-xl grid grid-cols-2 gap-1 mb-4">
+                    <button type="button" onclick="setModalTxType('expense')" class="py-2 rounded-lg text-xs font-bold transition-all ${modalTxType === 'expense' ? 'bg-white dark:bg-ios-darkCard shadow-xs text-ios-red' : 'text-ios-gray'}">
+                        Расход
+                    </button>
+                    <button type="button" onclick="setModalTxType('income')" class="py-2 rounded-lg text-xs font-bold transition-all ${modalTxType === 'income' ? 'bg-white dark:bg-ios-darkCard shadow-xs text-ios-green' : 'text-ios-gray'}">
+                        Доход
+                    </button>
+                </div>
+
+                <form onsubmit="submitNewTransaction(event)" class="space-y-4">
+                    <div>
+                        <label class="text-xs font-semibold text-ios-gray block mb-1">Сумма (₽)</label>
+                        <input id="tx-amount-input" type="number" inputmode="decimal" min="1" step="any" required value="${currentAmount}"
+                            placeholder="0 ₽"
+                            class="w-full bg-white dark:bg-ios-darkCardElevated px-4 py-3 rounded-2xl text-2xl font-extrabold border border-black/5 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-ios-blue">
+                    </div>
+
+                    <div>
+                        <label class="text-xs font-semibold text-ios-gray block mb-2">Категория</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            ${Object.values(categories).map(cat => `
+                                <button type="button" onclick="selectModalTxCategory('${cat.id}')"
+                                    class="ios-press p-2.5 rounded-2xl border text-left flex flex-col gap-1.5 transition-all ${modalTxCategory === cat.id ? 'border-ios-blue bg-ios-blue/10' : 'border-black/5 dark:border-white/10 bg-white dark:bg-ios-darkCardElevated'}">
+                                    <div class="w-7 h-7 rounded-xl ${cat.bg} ${cat.text} flex items-center justify-center">
+                                        <i data-lucide="${cat.icon}" class="w-4 h-4"></i>
+                                    </div>
+                                    <span class="text-[11px] font-semibold leading-tight line-clamp-1">${cat.name}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="text-xs font-semibold text-ios-gray block mb-1">Дата</label>
+                            <input id="tx-date-input" type="date" required value="${currentDate}"
+                                class="w-full bg-white dark:bg-ios-darkCardElevated px-3 py-2.5 rounded-xl text-xs font-semibold border border-black/5 dark:border-white/10 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="text-xs font-semibold text-ios-gray block mb-1">Комментарий</label>
+                            <input id="tx-comment-input" type="text" value="${currentComment}" placeholder="Например, обед"
+                                class="w-full bg-white dark:bg-ios-darkCardElevated px-3 py-2.5 rounded-xl text-xs font-semibold border border-black/5 dark:border-white/10 focus:outline-none">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="ios-press w-full bg-ios-blue text-white py-3.5 rounded-2xl font-bold text-sm shadow-lg shadow-blue-500/25">
+                        Сохранить операцию
+                    </button>
+                </form>
+            `);
+        }
+
+        function submitNewTransaction(e) {
+            e.preventDefault();
+            const amount = parseFloat(document.getElementById('tx-amount-input').value);
+            const date = document.getElementById('tx-date-input').value;
+            const comment = document.getElementById('tx-comment-input').value.trim();
+
+            if (!amount || amount <= 0) return;
+
+            appState.transactions.unshift({
+                id: 'tx_' + Date.now(),
+                type: modalTxType,
+                amount: Math.round(amount),
+                category: modalTxCategory,
+                comment: comment,
+                date: date
+            });
+
+            saveState();
+            hideModalForce();
+            renderActiveTab();
+            showToast(modalTxType === 'income' ? `Доход +${formatRub(amount)} добавлен` : `Расход −${formatRub(amount)} записан`);
+        }
+
+        // 11.2 Модальное окно урока Академии с интерактивным квизом
+        let lessonQuizAnswers = {};
+
+        function openLessonModal(lessonId) {
+            const lesson = ACADEMY_LESSONS.find(l => l.id === lessonId);
+            if (!lesson) return;
+            lessonQuizAnswers = {};
+            renderLessonModalContent(lesson);
+        }
+
+        function toggleLessonChecklist(lessonId, idx) {
+            const key = `${lessonId}_${idx}`;
+            appState.checkedChecklistItems[key] = !appState.checkedChecklistItems[key];
+            saveState();
+            const lesson = ACADEMY_LESSONS.find(l => l.id === lessonId);
+            renderLessonModalContent(lesson);
+        }
+
+        function answerLessonQuiz(lessonId, qIdx, optIdx) {
+            lessonQuizAnswers[qIdx] = optIdx;
+            const lesson = ACADEMY_LESSONS.find(l => l.id === lessonId);
+
+            const allCorrect = lesson.quiz.every((q, i) => lessonQuizAnswers[i] === q.correct);
+            if (allCorrect && !appState.completedLessons.includes(lesson.id)) {
+                appState.completedLessons.push(lesson.id);
+                saveState();
+                showToast('Урок пройден! +1 к финансовому интеллекту');
+            }
+
+            renderLessonModalContent(lesson);
+            if (activeTab === 'academy') {
+                document.getElementById('header-subtitle').textContent = `Пройдено ${appState.completedLessons.length} из ${ACADEMY_LESSONS.length} уроков`;
+                renderActiveTab();
+            }
+        }
+
+        function renderLessonModalContent(lesson) {
+            const isCompleted = appState.completedLessons.includes(lesson.id);
+
+            showModal(`
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full ${lesson.color}">${lesson.level} · ${lesson.duration}</span>
+                    <button onclick="hideModalForce()" class="ios-press w-8 h-8 rounded-full bg-slate-200 dark:bg-ios-darkCardElevated flex items-center justify-center text-ios-gray">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <h2 class="text-xl font-extrabold mb-3 leading-snug">${lesson.title}</h2>
+
+                <div class="bg-white dark:bg-ios-darkCardElevated rounded-2xl p-4 mb-4 border border-black/5 dark:border-white/5">
+                    <p class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">${lesson.summary}</p>
+                </div>
+
+                <h3 class="text-xs font-bold uppercase tracking-wider text-ios-gray mb-2">Практический чек-лист</h3>
+                <div class="space-y-2 mb-5">
+                    ${lesson.checklist.map((item, idx) => {
+                        const checked = !!appState.checkedChecklistItems[`${lesson.id}_${idx}`];
+                        return `
+                            <div onclick="toggleLessonChecklist('${lesson.id}', ${idx})" class="ios-press cursor-pointer bg-white dark:bg-ios-darkCardElevated rounded-xl p-3 flex items-start gap-3 border border-black/5 dark:border-white/5">
+                                <div class="w-5 h-5 rounded-md flex items-center justify-center shrink-0 mt-0.5 ${checked ? 'bg-ios-green text-white' : 'border-2 border-slate-300 dark:border-slate-600'}">
+                                    ${checked ? '<i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>' : ''}
+                                </div>
+                                <span class="text-xs font-medium leading-relaxed ${checked ? 'line-through text-ios-gray' : ''}">${item}</span>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+
+                <h3 class="text-xs font-bold uppercase tracking-wider text-ios-gray mb-2">Проверка знаний (мини-квиз)</h3>
+                <div class="space-y-4 mb-4">
+                    ${lesson.quiz.map((q, qIdx) => {
+                        const chosen = lessonQuizAnswers[qIdx];
+                        const hasAnswered = chosen !== undefined;
+                        return `
+                            <div class="bg-white dark:bg-ios-darkCardElevated rounded-2xl p-4 border border-black/5 dark:border-white/5">
+                                <p class="text-xs font-bold mb-3 leading-relaxed">${qIdx + 1}. ${q.question}</p>
+                                <div class="space-y-2">
+                                    ${q.options.map((opt, optIdx) => {
+                                        let btnStyle = 'bg-ios-bg dark:bg-ios-darkCard border-transparent';
+                                        if (hasAnswered) {
+                                            if (optIdx === q.correct) btnStyle = 'bg-emerald-500/15 border-ios-green text-emerald-700 dark:text-emerald-300';
+                                            else if (optIdx === chosen) btnStyle = 'bg-rose-500/15 border-ios-red text-rose-700 dark:text-rose-300';
+                                        }
+                                        return `
+                                            <button onclick="answerLessonQuiz('${lesson.id}', ${qIdx}, ${optIdx})"
+                                                class="ios-press w-full text-left p-3 rounded-xl border text-xs font-semibold transition-all ${btnStyle}">
+                                                ${opt}
+                                            </button>
+                                        `;
+                                    }).join('')}
+                                </div>
+                                ${hasAnswered ? `
+                                    <div class="mt-3 p-2.5 rounded-xl bg-blue-500/10 text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
+                                        <strong class="text-ios-blue">Пояснение:</strong> ${q.explanation}
+                                    </div>
+                                ` : ''}
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+
+                ${isCompleted ? `
+                    <div class="bg-emerald-500/15 text-ios-green p-3 rounded-2xl text-center text-xs font-bold flex items-center justify-center gap-2">
+                        <i data-lucide="award" class="w-4 h-4"></i>
+                        <span>Урок успешно освоен!</span>
+                    </div>
+                ` : ''}
+            `);
+        }
+
+        // 11.3 Модальные окна для Целей, Лимитов и Очистки данных
+        function openNewGoalModal() {
+            showModal(`
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-xl font-extrabold">Новая финансовая цель</h2>
+                    <button onclick="hideModalForce()" class="ios-press w-8 h-8 rounded-full bg-slate-200 dark:bg-ios-darkCardElevated flex items-center justify-center text-ios-gray">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <form onsubmit="submitNewGoal(event)" class="space-y-4">
+                    <div>
+                        <label class="text-xs font-semibold text-ios-gray block mb-1">Название цели</label>
+                        <input id="goal-title-input" type="text" required placeholder="Например, Подушка безопасности"
+                            class="w-full bg-white dark:bg-ios-darkCardElevated px-4 py-3 rounded-2xl text-sm font-semibold border border-black/5 dark:border-white/10 focus:outline-none">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="text-xs font-semibold text-ios-gray block mb-1">Нужная сумма (₽)</label>
+                            <input id="goal-target-input" type="number" inputmode="decimal" min="100" required placeholder="100000"
+                                class="w-full bg-white dark:bg-ios-darkCardElevated px-4 py-3 rounded-2xl text-sm font-bold border border-black/5 dark:border-white/10 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="text-xs font-semibold text-ios-gray block mb-1">Уже накоплено (₽)</label>
+                            <input id="goal-current-input" type="number" inputmode="decimal" min="0" value="0"
+                                class="w-full bg-white dark:bg-ios-darkCardElevated px-4 py-3 rounded-2xl text-sm font-bold border border-black/5 dark:border-white/10 focus:outline-none">
+                        </div>
+                    </div>
+                    <button type="submit" class="ios-press w-full bg-ios-blue text-white py-3.5 rounded-2xl font-bold text-sm">
+                        Создать цель
+                    </button>
+                </form>
+            `);
+        }
+
+        function submitNewGoal(e) {
+            e.preventDefault();
+            const title = document.getElementById('goal-title-input').value.trim();
+            const target = Number(document.getElementById('goal-target-input').value);
+            const current = Number(document.getElementById('goal-current-input').value) || 0;
+            const colors = ['#007AFF', '#34C759', '#AF52DE', '#FF9500', '#5856D6'];
+            const icons = ['target', 'shield', 'plane', 'home', 'sparkles'];
+            const idx = appState.goals.length % colors.length;
+
+            appState.goals.push({
+                id: 'g_' + Date.now(),
+                title,
+                target,
+                current,
+                color: colors[idx],
+                icon: icons[idx]
+            });
+
+            saveState();
+            hideModalForce();
+            renderActiveTab();
+            showToast(`Цель «${title}» создана`);
+        }
+
+        function openTopUpGoalModal(goalId) {
+            const goal = appState.goals.find(g => g.id === goalId);
+            if (!goal) return;
+            showModal(`
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-lg font-extrabold">Пополнить «${goal.title}»</h2>
+                    <button onclick="hideModalForce()" class="ios-press w-8 h-8 rounded-full bg-slate-200 dark:bg-ios-darkCardElevated flex items-center justify-center text-ios-gray">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <form onsubmit="submitTopUpGoal(event, '${goal.id}')" class="space-y-4">
+                    <div>
+                        <label class="text-xs font-semibold text-ios-gray block mb-1">Сумма пополнения (₽)</label>
+                        <input id="goal-topup-amount" type="number" inputmode="decimal" min="1" required placeholder="5000"
+                            class="w-full bg-white dark:bg-ios-darkCardElevated px-4 py-3 rounded-2xl text-xl font-extrabold border border-black/5 dark:border-white/10 focus:outline-none">
+                    </div>
+                    <button type="submit" class="ios-press w-full bg-ios-green text-white py-3.5 rounded-2xl font-bold text-sm">
+                        Внести в копилку
+                    </button>
+                </form>
+            `);
+        }
+
+        function submitTopUpGoal(e, goalId) {
+            e.preventDefault();
+            const amount = Number(document.getElementById('goal-topup-amount').value);
+            if (!amount || amount <= 0) return;
+            hideModalForce();
+            topUpGoal(goalId, amount);
+        }
+
+        function openEditBudgetModal(catId) {
+            const cat = EXPENSE_CATEGORIES[catId];
+            const currentLimit = appState.budgets[catId] || 10000;
+            showModal(`
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-lg font-extrabold">Лимит: ${cat.name}</h2>
+                    <button onclick="hideModalForce()" class="ios-press w-8 h-8 rounded-full bg-slate-200 dark:bg-ios-darkCardElevated flex items-center justify-center text-ios-gray">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <form onsubmit="submitEditBudget(event, '${catId}')" class="space-y-4">
+                    <div>
+                        <label class="text-xs font-semibold text-ios-gray block mb-1">Месячный лимит (₽)</label>
+                        <input id="budget-limit-input" type="number" inputmode="decimal" min="0" required value="${currentLimit}"
+                            class="w-full bg-white dark:bg-ios-darkCardElevated px-4 py-3 rounded-2xl text-xl font-extrabold border border-black/5 dark:border-white/10 focus:outline-none">
+                    </div>
+                    <button type="submit" class="ios-press w-full bg-ios-blue text-white py-3.5 rounded-2xl font-bold text-sm">
+                        Сохранить лимит
+                    </button>
+                </form>
+            `);
+        }
+
+        function submitEditBudget(e, catId) {
+            e.preventDefault();
+            const val = Number(document.getElementById('budget-limit-input').value);
+            appState.budgets[catId] = Math.max(0, val);
+            saveState();
+            hideModalForce();
+            renderActiveTab();
+            showToast('Лимит категории обновлён');
+        }
+
+        function confirmClearDemo() {
+            showModal(`
+                <div class="text-center py-2">
+                    <div class="w-12 h-12 rounded-2xl bg-rose-500/15 text-ios-red flex items-center justify-center mx-auto mb-3">
+                        <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                    </div>
+                    <h2 class="text-lg font-extrabold mb-1">Начать с чистого листа?</h2>
+                    <p class="text-xs text-ios-gray mb-5 leading-relaxed">
+                        Все демонстрационные операции и цели в MedKi будут удалены, чтобы вы могли вести свой личный бюджет с нуля.
+                    </p>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button onclick="hideModalForce()" class="ios-press py-3 rounded-2xl bg-slate-200 dark:bg-ios-darkCardElevated text-xs font-bold">
+                            Отмена
+                        </button>
+                        <button onclick="executeClearDemo()" class="ios-press py-3 rounded-2xl bg-ios-red text-white text-xs font-bold">
+                            Очистить всё
+                        </button>
+                    </div>
+                </div>
+            `);
+        }
+
+        function executeClearDemo() {
+            appState = getCleanEmptyState(appState.theme);
+            saveState();
+            hideModalForce();
+            switchTab('dashboard');
+            showToast('Данные очищены. Добро пожаловать в MedKi!', 'info');
+        }
+
+        function restoreDemoData() {
+            const currentTheme = appState.theme;
+            appState = getInitialDemoState();
+            appState.theme = currentTheme;
+            saveState();
+            hideModalForce();
+            switchTab('dashboard');
+            showToast('Демо-данные восстановлены');
+        }
+
+        // =========================================================================
+        // 12. РЕГИСТРАЦИЯ PWA MANIFEST И SERVICE WORKER (OFFLINE-FIRST)
+        // =========================================================================
+
+        function setupPWACapabilities() {
+            try {
+                // Генерируем иконку SVG и Web App Manifest динамически
+                const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#007AFF"/><stop offset="100%" stop-color="#5856D6"/></linearGradient></defs><rect width="512" height="512" rx="115" fill="url(#g)"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#FFFFFF" font-family="-apple-system, sans-serif" font-weight="800" font-size="210">MK</text></svg>`;
+                const iconUrl = 'data:image/svg+xml;base64,' + btoa(svgIcon);
+
+                const appleIcon = document.createElement('link');
+                appleIcon.rel = 'apple-touch-icon';
+                appleIcon.href = iconUrl;
+                document.head.appendChild(appleIcon);
+
+                const manifest = {
+                    name: 'MedKi — Финансы и Академия',
+                    short_name: 'MedKi',
+                    start_url: '.',
+                    display: 'standalone',
+                    background_color: '#F2F2F7',
+                    theme_color: '#007AFF',
+                    icons: [{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }]
+                };
+
+                const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                const manifestLink = document.createElement('link');
+                manifestLink.rel = 'manifest';
+                manifestLink.href = URL.createObjectURL(manifestBlob);
+                document.head.appendChild(manifestLink);
+
+                // Регистрация встроенного Service Worker при запуске по HTTPS (GitHub Pages и т.д.)
+                if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+                    const swCode = `
+                        const CACHE_NAME = 'medki-offline-v1';
+                        self.addEventListener('install', (e) => {
+                            e.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(['./'])));
+                            self.skipWaiting();
+                        });
+                        self.addEventListener('fetch', (e) => {
+                            e.respondWith(
+                                caches.match(e.request).then((cached) => cached || fetch(e.request).then((res) => {
+                                    const copy = res.clone();
+                                    caches.open(CACHE_NAME).then((cache) => cache.put(e.request, copy));
+                                    return res;
+                                }).catch(() => cached))
+                            );
+                        });
+                    `;
+                    const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                    navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+                }
+            } catch (e) {
+                // Игнорируем в изолированных песочницах
+            }
+        }
+
+        // =========================================================================
+        // 13. ГЛАВНЫЙ РЕНДЕР И ИНИЦИАЛИЗАЦИЯ
+        // =========================================================================
+
+        function renderActiveTab() {
+            const main = document.getElementById('main-content');
+            if (activeTab === 'dashboard') main.innerHTML = renderDashboard();
+            else if (activeTab === 'transactions') main.innerHTML = renderTransactions();
+            else if (activeTab === 'subscriptions') main.innerHTML = renderSubscriptions();
+            else if (activeTab === 'budgets') main.innerHTML = renderBudgets();
+            else if (activeTab === 'shopping') main.innerHTML = renderShopping();
+            else if (activeTab === 'academy') main.innerHTML = renderAcademy();
+            lucide.createIcons();
+        }
+
+        Object.assign(window, {
+            toggleTheme,
+            openSettingsModal,
+            dismissSubBanner,
+            openTransactionModal,
+            switchTab,
+            confirmClearDemo,
+            nextTip,
+            updateTxSearch,
+            setTxTypeFilter,
+            setTxCategoryFilter,
+            deleteTransaction,
+            checkSubscriptionNotifications,
+            requestNotificationPermission,
+            runTomorrowSubscriptionScan,
+            openSubscriptionModal,
+            toggleSubscriptionActive,
+            renewSubscriptionNextCycle,
+            deleteSubscription,
+            submitSubscriptionForm,
+            openNewGoalModal,
+            submitNewGoal,
+            openTopUpGoalModal,
+            submitTopUpGoal,
+            openEditBudgetModal,
+            submitEditBudget,
+            connectShoppingRoom,
+            addShoppingItem,
+            toggleShoppingItem,
+            deleteShoppingItem,
+            moveCheckedToExpenses,
+            copyRoomInvite,
+            leaveShoppingRoom,
+            openLessonModal,
+            toggleLessonChecklist,
+            answerLessonQuiz,
+            updateCalculator,
+            closeAllModals,
+            hideModalForce,
+            setModalTxType,
+            selectModalTxCategory,
+            submitNewTransaction,
+            executeClearDemo,
+            restoreDemoData
+        });
+
+        window.onload = function () {
+            setupPWACapabilities();
+            applyTheme();
+            switchTab('dashboard');
+            checkSubscriptionNotifications(false);
+            setInterval(() => checkSubscriptionNotifications(false), 15 * 60 * 1000);
+        };
+    </script>
+</body>
+</html>
